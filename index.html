@@ -437,6 +437,241 @@
   .bake-banner .dot { width: 8px; height: 8px; background: var(--crust); border-radius: 50%; animation: pulse 1.6s ease-in-out infinite; }
   @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.85); } }
 </style>
+
+<style id="ios-skin">
+  /* ==========================================================================
+     CRUMB — iOS SKIN
+     Purely visual. This block only restyles existing elements; it adds no scripts,
+     no markup and no behavior. Delete this one <style> block and the app returns
+     to the current look.
+     ========================================================================== */
+
+  :root {
+    /* iOS system-style neutrals, warmed slightly so it still feels like Crumb */
+    --bg: #f4f2ee;               /* grouped background */
+    --bg-elev: #ffffff;          /* cards / rows */
+    --bg-warm: #ebe7e0;          /* fills, wells, pressed states */
+    --ink: #1c1c1e;              /* label */
+    --ink-soft: #48484a;         /* secondary label (darker) */
+    --ink-mute: #8e8e93;         /* tertiary label / system gray */
+    --line: rgba(60, 60, 67, 0.16);
+    --line-soft: rgba(60, 60, 67, 0.10);
+
+    /* Accent: same terracotta family, a touch more saturated like an iOS tint */
+    --crust: #c8702a;
+    --crust-deep: #a85a1c;
+    --crust-soft: rgba(200, 112, 42, 0.14);
+    --leaven: #34a853;
+    --leaven-soft: rgba(52, 168, 83, 0.14);
+
+    /* iOS cards float with very soft, wide shadows instead of borders */
+    --shadow-sm: 0 0.5px 1px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 2px 12px rgba(0, 0, 0, 0.06);
+    --shadow-lg: 0 10px 30px rgba(120, 60, 15, 0.22);
+
+    --radius-sm: 10px;
+    --radius: 16px;
+    --radius-lg: 22px;
+  }
+
+  /* ---------- Typography: keep Crumb's original fonts (Fraunces / Inter / JetBrains Mono) ---------- */
+  body { letter-spacing: -0.005em; }
+  .bake-hero .countdown-value { font-weight: 500; letter-spacing: -0.04em; }
+
+  /* ---------- Page header: large-title feel ---------- */
+  header { padding: 14px 20px 6px; align-items: flex-end; }
+  .logo { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.1; }
+  .logo .ear { color: var(--crust); }
+  .tagline { display: none; }
+  #btn-open-settings {
+    width: 36px !important; height: 36px !important;
+    background: var(--bg-elev) !important;
+    border: none !important;
+    box-shadow: 0 0.5px 1px rgba(0,0,0,0.06), 0 1px 6px rgba(0,0,0,0.06);
+    color: var(--crust) !important;
+  }
+  #btn-open-settings:active { transform: scale(0.94); }
+
+  /* ---------- Tab bar: translucent material, hairline, SF labels ---------- */
+  nav.tabs {
+    background: rgba(246, 244, 240, 0.78);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    backdrop-filter: saturate(180%) blur(24px);
+    border-top: 0.5px solid rgba(60, 60, 67, 0.22);
+    padding: 7px 0 calc(var(--safe-bot) + 4px);
+  }
+  nav.tabs button { font-size: 10px; font-weight: 500; letter-spacing: 0.01em; gap: 3px; color: #8e8e93; padding: 4px 1px; }
+  nav.tabs button.active { color: var(--crust); }
+  nav.tabs button svg { width: 24px; height: 24px; stroke-width: 1.7; }
+  nav.tabs button:active { opacity: 0.6; }
+
+  /* ---------- Section titles: grouped-list headers ---------- */
+  .section-title { font-size: 13px; font-weight: 500; letter-spacing: 0.02em; color: var(--ink-mute); text-transform: uppercase; margin: 22px 0 8px; padding: 0 16px; }
+  .cat-header { font-size: 22px; font-weight: 500; letter-spacing: -0.02em; margin: 24px 4px 8px; }
+  .cat-header:first-child { margin-top: 6px; }
+
+  /* ---------- Cards & rows: borderless, rounded, soft ---------- */
+  .card { border: none; border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 16px; }
+  .recipe-item, .upcoming-item, .scale-control, .ct-card, .timeline-item, .bake-mode-toggle, .opt-btn, .settings-row, .stage-row {
+    border-color: transparent;
+  }
+  .recipe-item { border: none; border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 14px 16px; gap: 14px; }
+  .recipe-item:active { transform: none; background: var(--bg-warm); }
+  .recipe-thumb { border: none; border-radius: 13px; background: var(--bg-warm); width: 50px; height: 50px; }
+  .recipe-name { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .recipe-sub { font-size: 13px; margin-top: 1px; }
+  .recipe-chev { opacity: 0.55; }
+  .recipe-checkbox { border-radius: 50%; border: 1.5px solid #c7c7cc; }
+  .recipe-item.selected { background: var(--bg-elev); box-shadow: 0 0 0 2px var(--crust), var(--shadow-md); }
+  .recipe-item.selected .recipe-checkbox { background: var(--crust); border-color: var(--crust); }
+
+  .bulk-action-bar { background: rgba(28, 28, 30, 0.88); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); border-radius: 18px; }
+
+  /* ---------- Buttons ---------- */
+  .btn { font-size: 17px; font-weight: 600; padding: 14px 20px; border-radius: 14px; border: none; background: var(--crust-soft); color: var(--crust-deep); transition: transform 0.12s, opacity 0.12s, background 0.12s; }
+  .btn:active { transform: scale(0.97); opacity: 0.85; }
+  .btn-primary { background: var(--crust); color: #fff; box-shadow: none; }
+  .btn-primary:hover { background: var(--crust); }
+  .btn-primary:active { background: var(--crust-deep); }
+  .btn-ghost { background: transparent; color: var(--crust-deep); }
+  .btn-sm { font-size: 14px; padding: 8px 14px; border-radius: 100px; font-weight: 600; }
+  .btn-done { background: #fff; color: var(--crust-deep); }
+  .btn-done:hover { background: #fff; }
+  /* Row-style action buttons inside option sheets */
+  .opt-btn { font-size: 17px; font-weight: 400; background: var(--bg-elev); color: var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-sm); text-align: left; justify-content: flex-start; }
+  .opt-btn:active { background: var(--bg-warm); }
+  .btn.btn-block.opt-btn { font-weight: 500; }
+
+  /* ---------- Sheets (modals) ---------- */
+  .modal-backdrop { background: rgba(0, 0, 0, 0.32); -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+  .modal { background: var(--bg); border-radius: 26px 26px 0 0; position: relative; box-shadow: 0 -8px 40px rgba(0,0,0,0.18); }
+  .modal::before { content: ''; position: absolute; top: 6px; left: 50%; width: 36px; height: 5px; margin-left: -18px; border-radius: 3px; background: rgba(60, 60, 67, 0.28); z-index: 2; pointer-events: none; }
+  .modal-header { padding: 22px 20px 12px; border-bottom: none; position: relative; background: var(--bg); }
+  .modal-title { font-size: 21px; font-weight: 500; letter-spacing: -0.02em; }
+  .modal-close { width: 30px; height: 30px; background: rgba(120, 120, 128, 0.16); color: var(--ink-mute); font-size: 15px; }
+  .modal-close:active { background: rgba(120, 120, 128, 0.28); }
+  .modal-body { padding: 8px 20px 24px; }
+
+  /* ---------- Forms: filled fields, no borders ---------- */
+  label { font-size: 13px; font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--ink-mute); margin: 0 0 6px 4px; }
+  input, textarea, select { font-size: 17px; padding: 12px 14px; border: none; background: var(--bg-elev); border-radius: 12px; box-shadow: inset 0 0 0 0.5px rgba(60,60,67,0.18); transition: box-shadow 0.15s; }
+  input:focus, textarea:focus, select:focus { border: none; box-shadow: 0 0 0 2px var(--crust); }
+  .field { margin-bottom: 18px; }
+  .help { font-size: 13px; color: var(--ink-mute); margin-left: 4px; }
+  .stage-row { border: none; border-radius: 12px; box-shadow: var(--shadow-sm); }
+  .stage-row input { font-size: 15px; background: var(--bg); box-shadow: none; }
+  .stage-row .delete, button.delete { border: none; background: rgba(184, 92, 42, 0.10); border-radius: 10px; }
+
+  /* ---------- Segmented controls & chips ---------- */
+  .mode-tab { border-radius: 8px; font-size: 14px; font-weight: 500; padding: 8px 12px; }
+  .mode-tab.active { background: #fff; color: var(--ink); box-shadow: 0 3px 8px rgba(0,0,0,0.12), 0 1px 1px rgba(0,0,0,0.04); font-weight: 600; }
+  .start-mode { gap: 10px; }
+  .mode-btn { border: none; border-radius: var(--radius); box-shadow: var(--shadow-md); }
+  .mode-btn.active { background: var(--crust-soft); box-shadow: inset 0 0 0 2px var(--crust); color: var(--crust-deep); }
+  .scale-control { border: none; border-radius: var(--radius); box-shadow: var(--shadow-md); }
+  .scale-opt { border: none; background: var(--bg-warm); font-weight: 600; }
+  .scale-opt.active { background: var(--crust); color: #fff; }
+  .score-btn { border: none; background: var(--bg-warm); border-radius: 10px; font-weight: 600; }
+  .score-btn.active { background: var(--crust); color: #fff; }
+  .cat-chip { border: none; background: var(--bg-warm); color: var(--ink-soft); font-weight: 500; }
+  .cat-chip.active { background: var(--crust); color: #fff; }
+  .cat-chip.add { background: transparent; box-shadow: inset 0 0 0 1px rgba(60,60,67,0.25); }
+  .icon-opt { border: none; background: var(--bg-elev); border-radius: 14px; box-shadow: var(--shadow-sm); }
+  .icon-opt.active { background: var(--crust-soft); box-shadow: inset 0 0 0 2px var(--crust); }
+  .pill { background: rgba(120, 120, 128, 0.14); color: var(--ink-soft); font-weight: 500; font-size: 12px; padding: 4px 10px; }
+  .pill.crust { background: var(--crust-soft); color: var(--crust-deep); }
+
+  /* ---------- Toggle switch: the real iOS 51x31 control ---------- */
+  .bake-mode-toggle { border: none; border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 14px 16px; }
+  .bake-mode-toggle.on { background: var(--bg-elev); }
+  .bake-mode-toggle .label { font-size: 16px; font-weight: 500; }
+  .switch-pill { width: 51px; height: 31px; background: rgba(120, 120, 128, 0.32); }
+  .switch-pill::after { top: 2px; left: 2px; width: 27px; height: 27px; box-shadow: 0 3px 8px rgba(0,0,0,0.15), 0 1px 1px rgba(0,0,0,0.16), 0 3px 1px rgba(0,0,0,0.06); }
+  .bake-mode-toggle.on .switch-pill { background: #34c759; }
+  .bake-mode-toggle.on .switch-pill::after { transform: translateX(20px); }
+
+  /* ---------- Settings list: inset-grouped Settings.app rows ---------- */
+  .settings-row { border: none; border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 12px 14px; gap: 14px; margin-bottom: 10px; }
+  .settings-row-icon { width: 34px; height: 34px; border-radius: 9px; }
+  .settings-row-label { font-size: 16px; font-weight: 500; }
+  .settings-row-sub { font-size: 13px; }
+  .settings-row-chevron { opacity: 0.5; }
+
+  /* ---------- Active bake: hero card ---------- */
+  .bake-hero { border-radius: 26px; padding: 24px 22px; box-shadow: var(--shadow-lg); }
+  .bake-hero .status { font-size: 12px; letter-spacing: 0.08em; font-weight: 600; }
+  .bake-hero .stage-name { font-size: 30px; font-weight: 500; letter-spacing: -0.02em; }
+  .bake-hero .countdown-box { background: rgba(255, 255, 255, 0.18); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-radius: 18px; }
+  .bake-hero .countdown-label { font-size: 12px; letter-spacing: 0.06em; }
+  .bake-hero .countdown-value { font-size: 40px; }
+  .stage-progress { height: 5px; }
+  .bake-hero.idle { background: linear-gradient(135deg, #3fae5e, #2a8447); }
+  .overdue-badge { letter-spacing: 0.06em; }
+
+  /* ---------- Stage timeline: tidy rows, tinted active state ---------- */
+  .timeline::before { width: 2px; background: rgba(60, 60, 67, 0.14); }
+  .timeline-item { border: none; border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 14px 16px; }
+  .timeline-item::before { background: var(--bg); border: 2px solid #c7c7cc; }
+  .timeline-item.active { background: linear-gradient(135deg, #fff, var(--crust-soft)); box-shadow: inset 0 0 0 1.5px var(--crust), var(--shadow-md); }
+  .timeline-item.active::before { box-shadow: 0 0 0 5px var(--crust-soft); }
+  .timeline-item.done { opacity: 0.55; }
+  .timeline-name { font-size: 18px; font-weight: 500; letter-spacing: -0.01em; }
+  .timeline-time { font-size: 13px; }
+  .timeline-detail { font-size: 14px; }
+  .timeline-concurrent { border: none; background: var(--bg); border-radius: 12px; }
+  .timeline-concurrents { border-left: 2px solid var(--crust-soft); }
+
+  .upcoming-item { border: none; border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 13px 15px; }
+  .upcoming-item .num { background: rgba(120,120,128,0.14); }
+  .upcoming-item .info .nm { font-size: 16px; font-weight: 500; }
+  .upcoming-item.done { background: var(--bg-elev); opacity: 0.55; }
+
+  .ct-card { border: none; border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); }
+  .ct-card.running { border-left: none; background: linear-gradient(135deg, #fff, var(--crust-soft)); box-shadow: inset 0 0 0 1.5px var(--crust); }
+  .ct-card-name { font-weight: 500; }
+  .ct-progress { background: rgba(120,120,128,0.16); }
+
+  /* ---------- Banners, ingredients, schedule ---------- */
+  .schedule-header { background: var(--bg-elev); border: none; box-shadow: var(--shadow-md); border-radius: var(--radius-lg); }
+  .schedule-title { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+  .banner, .pacing-summary { border: none; border-radius: var(--radius); }
+  .banner.crust { background: var(--crust-soft); color: var(--crust-deep); }
+  .bake-banner { border: none; background: var(--crust-soft); border-radius: var(--radius); }
+  .bake-banner.paused { background: rgba(120,120,128,0.14); }
+  .ing-list { background: var(--bg-elev); box-shadow: var(--shadow-sm); border-radius: var(--radius); padding: 6px 16px; }
+  .ing-row { font-size: 15px; padding: 11px 0; border-bottom: 0.5px solid var(--line); }
+  .ing-row:last-child { border-bottom: none; }
+  .qty-convertible { border-bottom: none; text-decoration: underline dotted var(--ink-mute); text-underline-offset: 3px; }
+
+  .bake-topbar .options-btn { border: none; background: var(--bg-elev); color: var(--crust-deep); font-weight: 600; box-shadow: var(--shadow-sm); padding: 8px 16px; }
+  .bake-topbar .options-btn .notif-dot { border-color: var(--bg); }
+
+  /* ---------- Misc ---------- */
+  .empty .title { font-size: 24px; font-weight: 500; letter-spacing: -0.02em; }
+  .empty .body { font-size: 15px; }
+  .toast { background: rgba(28, 28, 30, 0.9); -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px); font-weight: 500; font-size: 14px; }
+  .ptr-indicator { border: none; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
+  .photo-tile, .photo-card-img, .photo-add { border: none; border-radius: 12px; }
+  .wheat-deco { color: rgba(60,60,67,0.22); }
+  .view.active { animation-duration: 0.28s; }
+  /* Shared: drop the colored left stripe (it renders as an awkward curved sliver on rounded cards) */
+  .recipe-item[style*="border-left"] { border-left: 0 !important; }
+  .recipe-chev { font-size: 22px; line-height: 1; color: #c7c7cc; opacity: 1; font-weight: 300; }
+  /* OPTION A — Grouped list: one rounded block per category, hairline dividers (Settings / Notes style) */
+  #recipe-list .recipe-item { border-radius: 0; margin-bottom: 0; box-shadow: none; padding: 12px 16px; position: relative; background: var(--bg-elev); }
+  #recipe-list .recipe-item:active { background: var(--bg-warm); }
+  #recipe-list > .recipe-item:first-child,
+  #recipe-list > .cat-header + .recipe-item { border-radius: 16px 16px 0 0; }
+  #recipe-list > .recipe-item:last-child,
+  #recipe-list > .recipe-item:has(+ .cat-header) { border-radius: 0 0 16px 16px; }
+  #recipe-list > .recipe-item:first-child:last-child,
+  #recipe-list > .cat-header + .recipe-item:last-child,
+  #recipe-list > .cat-header + .recipe-item:has(+ .cat-header) { border-radius: 16px; }
+  #recipe-list .recipe-item + .recipe-item::before { content: ''; position: absolute; top: 0; left: 78px; right: 0; height: 0.5px; background: rgba(60,60,67,0.2); }
+  #recipe-list .recipe-thumb { width: 46px; height: 46px; border-radius: 11px; background: var(--bg-warm); }
+  #recipe-list .recipe-name { font-size: 17px; }
+  .recipe-item.selected { box-shadow: none; background: var(--crust-soft); }
+</style>
 </head>
 <body>
 
@@ -2203,8 +2438,13 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.22.3';
+  const APP_VERSION = '1.23.0';
   const CHANGELOG = [
+    { version: '1.23.0', date: '2026-11-30', notes: [
+      'New look: a modern iOS-style refresh. Frosted tab bar, larger "Crumb." title, borderless rounded cards on a soft background, iOS-style buttons, text fields, sheets and toggle switches.',
+      'Recipes now show as a grouped list (one rounded block per category with thin dividers). The colored stripe on a baking recipe was replaced by its BAKING tag.',
+      'Appearance only: no features or behavior changed, and your original fonts are kept.',
+    ]},
     { version: '1.22.3', date: '2026-07-05', notes: [
       'Adjust Timer now offers a choice: apply the change just to the current bake (as before), or check "Also update the recipe permanently" so future bakes use the new duration too.',
       'A permanent change is recorded in the recipe\'s Version History, so it can be undone if checked by mistake.',
