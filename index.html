@@ -716,6 +716,29 @@
   /* App-like feel: UI chrome isn't selectable and has no long-press callout (notes and recipe text still are) */
   nav.tabs, header, button, .btn, .recipe-item, .timeline-item, .upcoming-item, .bake-hero, .settings-row, .mode-btn, .tagline, .section-title, .cat-header { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
   nav.tabs button.active svg { stroke-width: 2.1; }
+
+  /* Today "Nothing baking right now" card: headline and button now share one visual weight */
+  #today-content .card[style*="text-align: center"] { padding: 32px 20px 28px !important; }
+  #today-content .card[style*="text-align: center"] > div[style*="font-size: 32px"] { font-size: 44px !important; margin-bottom: 10px !important; }
+  #today-content .card[style*="text-align: center"] > div[style*="Fraunces"] { font-size: 24px !important; font-weight: 500 !important; letter-spacing: -0.02em !important; margin-bottom: 6px !important; }
+  #today-content .card[style*="text-align: center"] > div[style*="font-size: 13px"] { font-size: 15px !important; color: var(--ink-mute) !important; margin-bottom: 18px !important; }
+  #today-content [data-today-start-bake] { font-size: 17px; padding: 12px 28px; border-radius: 100px; margin-top: 18px; }
+
+  /* All text buttons use the serif (Fraunces), matching the headings. Number-only buttons
+     (score 1-5, batch scale) keep the number font; icon-only buttons are unaffected. */
+  .btn, .opt-btn, .settings-row, .cat-chip, .mode-tab, .mode-btn, .mode-btn .val, .swipe-delete, .bake-topbar .options-btn,
+  .bulk-action-bar button, nav.tabs button, #confirm-buttons .btn {
+    font-family: 'Fraunces', Georgia, serif;
+    letter-spacing: -0.005em;
+  }
+  .btn { font-size: 16px; font-weight: 500; }
+  .btn-sm { font-size: 14px; font-weight: 500; }
+  .btn-primary, .btn-done { font-weight: 500; }
+  .opt-btn, .btn.btn-block.opt-btn { font-size: 16px; font-weight: 400; }
+  .swipe-delete { font-weight: 500; }
+  nav.tabs button { font-size: 10.5px; font-weight: 500; }
+  .mode-tab { font-weight: 500; }
+  #today-content .card[style*="text-align: center"] > div[style*="font-size: 13px"] + [data-today-start-bake] { margin-top: 0 !important; }
 </style>
 </head>
 <body>
@@ -2512,8 +2535,17 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.24.0';
+  const APP_VERSION = '1.24.3';
   const CHANGELOG = [
+    { version: '1.24.3', date: '2026-11-30', notes: [
+      'All text buttons (and the tab bar labels) now use the same serif typeface as the headings, so buttons and titles match everywhere.',
+    ]},
+    { version: '1.24.2', date: '2026-11-30', notes: [
+      'Today screen with no active bake: the "Pick Your Next Bake" button now uses the same serif typeface as the "Nothing baking right now" headline above it.',
+    ]},
+    { version: '1.24.1', date: '2026-11-30', notes: [
+      'Today screen with no active bake: the "Nothing baking right now" headline is larger and the "Pick Your Next Bake" button is a smaller pill, so the two feel like one matched card.',
+    ]},
     { version: '1.24.0', date: '2026-11-30', notes: [
       'Haptics now work on iPhone: a real Taptic tick on taps and key actions (needs iOS 17.4 or newer; the Haptic Feedback switch in Settings still controls it).',
       'Sheets can be dragged down by their title bar to close. Swipe from the left edge to go back from a recipe. Swipe a recipe or a past bake to the left to reveal Delete (it still asks to confirm).',
