@@ -781,6 +781,18 @@
   .cv-each { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; font-weight: 600; color: var(--ink); }
   #bulk-grocery-btn { white-space: nowrap; }
 
+  /* ===== v1.29.0: container weights ===== */
+  .tool-card { background: var(--bg-elev); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px; margin-bottom: 14px; }
+  .ct-title { font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; margin-bottom: 12px; color: var(--ink); }
+  .ct-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ct-actions .btn-primary { flex: 1 1 100%; }
+  .ct-row { display: flex; align-items: center; gap: 12px; padding: 13px 14px; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+  .ct-row + .ct-row::before { content: ''; position: absolute; top: 0; left: 14px; right: 0; border-top: 0.5px solid var(--line); }
+  .ct-row:active, .ct-row.editing { background: var(--bg-warm); }
+  .ct-name { flex: 1; min-width: 0; font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
+  #ct-pick { width: 100%; }
+  #ct-calc .tool-result { box-shadow: none; background: var(--bg-warm); }
+
   /* ===== v1.27.0: navigation feel ===== */
   .view.nav-layer { display: block !important; position: absolute; left: 0; right: 0; min-height: 100vh; background: var(--bg); pointer-events: none; animation: none !important; }
   .view.nav-top { position: relative; z-index: 3; background: var(--bg); box-shadow: -12px 0 32px rgba(0,0,0,0.14); animation: none !important; min-height: 100vh; }
@@ -1481,6 +1493,17 @@
           <svg class="settings-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
         </button>
 
+        <button class="settings-row" id="settings-row-containers">
+          <div class="settings-row-icon" style="background: var(--leaven);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1.5 9.2a2 2 0 0 1-2 1.8H7.5a2 2 0 0 1-2-1.8L4 9z"/><path d="M3 9h18M8 5h8"/></svg>
+          </div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Container Weights</div>
+            <div class="settings-row-sub">Bowls and jars, in grams</div>
+          </div>
+          <svg class="settings-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
         <button class="settings-row" id="settings-row-about" style="margin-bottom: 0;">
           <div class="settings-row-icon" style="background: var(--plum);">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -1592,6 +1615,33 @@
         <input id="cv-search" type="text" placeholder="Search ingredients" autocomplete="off" autocapitalize="none" enterkeyhint="search" style="margin-bottom: 12px;">
         <div id="cv-list"></div>
         <p class="help" style="margin-top: 14px;">Weights are based on King Arthur Baking&rsquo;s published Ingredient Weight Chart. Each ingredient lists one measure from that chart and the other columns are worked out from it, so they can be a gram or two off. Brands and how you scoop vary. For the best results, weigh.</p>
+      </div>
+
+      <!-- PANEL: Container Weights -->
+      <div id="settings-panel-containers" style="display: none;">
+        <p class="help" style="margin: 0 0 12px 4px;">Save what your bowls, jars and proofing tubs weigh, so you can work out the dough inside from the scale reading.</p>
+        <div id="ct-list"></div>
+        <div class="tool-card" id="ct-form">
+          <div class="ct-title" id="ct-form-title">Add a container</div>
+          <div class="field"><label for="ct-name">Name</label>
+            <input id="ct-name" type="text" placeholder="Large Pyrex bowl" autocomplete="off" autocapitalize="words" maxlength="40"></div>
+          <div class="field"><label for="ct-weight">Weight (grams)</label>
+            <input id="ct-weight" type="text" inputmode="decimal" placeholder="612" autocomplete="off"></div>
+          <div class="ct-actions">
+            <button class="btn btn-primary" id="ct-save">Add Container</button>
+            <button class="btn btn-ghost" id="ct-cancel" style="display: none;">Cancel</button>
+            <button class="btn btn-ghost" id="ct-delete" style="display: none; color: var(--warn);">Delete</button>
+          </div>
+        </div>
+        <div class="tool-card" id="ct-calc">
+          <div class="ct-title">Dough weight</div>
+          <div class="field"><label for="ct-pick">Container</label><select id="ct-pick"></select></div>
+          <div class="field"><label for="ct-reading">Scale reads (g)</label>
+            <input id="ct-reading" type="text" inputmode="decimal" placeholder="1450" autocomplete="off"></div>
+          <div class="field"><label for="ct-want">Or: dough I want inside (g)</label>
+            <input id="ct-want" type="text" inputmode="decimal" placeholder="850" autocomplete="off"></div>
+          <div class="tool-result" id="ct-result" style="margin-top: 0;"></div>
+        </div>
       </div>
 
       <!-- PANEL: About -->
@@ -2677,8 +2727,11 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.28.2';
+  const APP_VERSION = '1.29.0';
   const CHANGELOG = [
+    { version: '1.29.0', date: '2026-12-11', notes: [
+      'Container Weights: save what your bowls, jars and proofing tubs weigh in grams (Settings, or the Containers button on a recipe). A small calculator turns the scale reading into dough weight, or tells you what the scale should read for the amount of dough you want. Saved on this device only.',
+    ]},
     { version: '1.28.2', date: '2026-12-11', notes: [
       'The Crumb logo now stays centered at the top and simply shrinks as you scroll, instead of sliding from the left to the middle. The grocery cart moved to the left side, with Settings on the right, so the header is balanced.',
     ]},
@@ -4548,6 +4601,7 @@
             <div class="ing-tools">
               <button class="btn btn-sm" data-grocery-add="${escapeAttr(recipe.id)}">Add to grocery list</button>
               <button class="btn btn-ghost btn-sm" data-open-conversions>Cups \u2192 grams</button>
+              <button class="btn btn-ghost btn-sm" data-open-containers>Containers</button>
             </div>
           `;
         })()}
@@ -9881,6 +9935,7 @@ Here is the recipe:
     data: 'Data',
     about: 'About',
     conversions: 'Cups to Grams',
+    containers: 'Container Weights',
   };
   function showSettingsPanel(panelId) {
     for (const id of Object.keys(SETTINGS_PANEL_TITLES)) {
@@ -11760,6 +11815,13 @@ Here is the recipe:
       }
       return;
     }
+    if (e.target.closest('[data-open-containers]')) {
+      const gear = document.getElementById('btn-open-settings');
+      if (gear) gear.click();
+      renderContainers();
+      showSettingsPanel('containers');
+      return;
+    }
     if (e.target.closest('[data-open-conversions]')) {
       const gear = document.getElementById('btn-open-settings');
       if (gear) gear.click();
@@ -12103,6 +12165,120 @@ Here is the recipe:
   }
 
   window.crumbGroceryOpenCount = openCount;
+
+  /* ------------------------------------------------------------------------
+     CONTAINER WEIGHTS (v1.29.0): saved on this device only, like the grocery list
+     ------------------------------------------------------------------------ */
+  const CT_KEY = 'crumb-containers-v1';
+  let cont = { items: [], pick: '' };
+  let ctEditing = null;
+  try {
+    const raw = JSON.parse(localStorage.getItem(CT_KEY) || 'null');
+    if (raw && Array.isArray(raw.items)) cont = { items: raw.items.filter(i => i && i.id && i.name && isFinite(i.g)), pick: raw.pick || '' };
+  } catch (e) {}
+  function ctSave() { try { localStorage.setItem(CT_KEY, JSON.stringify(cont)); } catch (e) {} }
+  const ctG = (g) => (Math.abs(g - Math.round(g)) < 0.05 ? String(Math.round(g)) : (Math.round(g * 10) / 10).toString()) + ' g';
+
+  function ctCalc() {
+    const out = document.getElementById('ct-result');
+    if (!out) return;
+    const sel = document.getElementById('ct-pick');
+    const c = cont.items.find(i => i.id === (sel && sel.value));
+    if (!c) { out.innerHTML = ''; return; }
+    cont.pick = c.id; ctSave();
+    const reading = num(document.getElementById('ct-reading').value);
+    const want = num(document.getElementById('ct-want').value);
+    let html = '';
+    if (reading != null) {
+      const net = reading - c.g;
+      html += net < 0
+        ? `<div class="tool-sub">The scale reading is lighter than the ${esc(c.name)} (${ctG(c.g)}).</div>`
+        : `<div class="tool-sub">Dough inside</div><div class="tool-big">${ctG(net)}</div>`;
+    }
+    if (want != null && want >= 0) {
+      html += `<div class="tool-sub" style="${html ? 'margin-top: 10px;' : ''}">Scale should read</div><div class="tool-big">${ctG(want + c.g)}</div>`;
+    }
+    out.innerHTML = html || '<div class="tool-sub">Enter what the scale reads, or how much dough you want inside.</div>';
+  }
+
+  function renderContainers() {
+    const list = document.getElementById('ct-list');
+    if (!list) return;
+    const items = [...cont.items].sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+    list.innerHTML = items.length
+      ? `<div class="g-group" style="margin-bottom: 14px;">${items.map(i => `
+          <div class="ct-row${ctEditing === i.id ? ' editing' : ''}" data-ct="${esc(i.id)}">
+            <span class="ct-name">${esc(i.name)}</span>
+            <span class="g-qty">${ctG(i.g)}</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color: var(--ink-mute); flex-shrink: 0;"><path d="M9 18l6-6-6-6"/></svg>
+          </div>`).join('')}</div>`
+      : `<div class="empty" style="padding: 8px 12px 18px;"><div class="body">No containers yet. Add your first one below.</div></div>`;
+    const sel = document.getElementById('ct-pick');
+    if (sel) {
+      sel.innerHTML = items.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${ctG(i.g)})</option>`).join('');
+      if (items.some(i => i.id === cont.pick)) sel.value = cont.pick;
+    }
+    const calc = document.getElementById('ct-calc');
+    if (calc) calc.style.display = items.length ? '' : 'none';
+    // form state
+    const editing = ctEditing && cont.items.find(i => i.id === ctEditing);
+    document.getElementById('ct-form-title').textContent = editing ? 'Edit container' : 'Add a container';
+    document.getElementById('ct-save').textContent = editing ? 'Save Changes' : 'Add Container';
+    document.getElementById('ct-cancel').style.display = editing ? '' : 'none';
+    document.getElementById('ct-delete').style.display = editing ? '' : 'none';
+    ctCalc();
+  }
+  function ctResetForm() {
+    ctEditing = null;
+    document.getElementById('ct-name').value = '';
+    document.getElementById('ct-weight').value = '';
+    renderContainers();
+  }
+
+  (function wireContainers() {
+    const panel = document.getElementById('settings-panel-containers');
+    if (!panel) return;
+    document.getElementById('settings-row-containers').addEventListener('click', () => { renderContainers(); showSettingsPanel('containers'); });
+    panel.addEventListener('input', (e) => { if (e.target.closest('#ct-calc')) ctCalc(); });
+    panel.addEventListener('change', (e) => { if (e.target.id === 'ct-pick') ctCalc(); });
+    document.getElementById('ct-list').addEventListener('click', (e) => {
+      const row = e.target.closest('[data-ct]');
+      if (!row) return;
+      const c = cont.items.find(i => i.id === row.dataset.ct);
+      if (!c) return;
+      ctEditing = c.id;
+      document.getElementById('ct-name').value = c.name;
+      document.getElementById('ct-weight').value = ctG(c.g).replace(' g', '');
+      renderContainers();
+      document.getElementById('ct-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    document.getElementById('ct-save').addEventListener('click', () => {
+      const name = document.getElementById('ct-name').value.trim();
+      const g = num(document.getElementById('ct-weight').value);
+      if (!name) { toast('Give it a name'); return; }
+      if (g == null || g <= 0 || g > 50000) { toast('Enter a weight in grams'); return; }
+      const editing = ctEditing && cont.items.find(i => i.id === ctEditing);
+      if (editing) { editing.name = name; editing.g = g; }
+      else { const id = uid(); cont.items.push({ id, name, g }); cont.pick = id; }
+      ctSave();
+      try { haptic('success'); } catch (e) {}
+      toast(editing ? 'Saved' : 'Container added');
+      ctResetForm();
+    });
+    document.getElementById('ct-cancel').addEventListener('click', ctResetForm);
+    document.getElementById('ct-delete').addEventListener('click', async () => {
+      const c = cont.items.find(i => i.id === ctEditing);
+      if (!c) return;
+      const ok = await showConfirm({
+        title: `Delete "${c.name}"?`, message: 'This only removes it from your container list.',
+        buttons: [{ label: 'Delete', style: 'danger', value: 'yes' }, { label: 'Cancel', style: 'ghost', value: 'no' }],
+      });
+      if (ok !== 'yes') return;
+      cont.items = cont.items.filter(i => i.id !== c.id);
+      if (cont.pick === c.id) cont.pick = '';
+      ctSave(); ctResetForm();
+    });
+  })();
 
   gLoad();
   updateBadge();
