@@ -779,6 +779,25 @@
   .cv-each { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; font-weight: 600; color: var(--ink); }
   #bulk-grocery-btn { white-space: nowrap; }
 
+  /* ===== v1.27.0: navigation feel ===== */
+  .view.nav-layer { display: block !important; position: absolute; left: 0; right: 0; min-height: 100vh; background: var(--bg); pointer-events: none; animation: none !important; }
+  .view.nav-top { position: relative; z-index: 3; background: var(--bg); box-shadow: -12px 0 32px rgba(0,0,0,0.14); animation: none !important; min-height: 100vh; }
+  .view.nav-layer.nav-top { position: absolute; }
+  .view.nav-under { z-index: 1; }
+  .view.nav-layer.nav-under { position: absolute; }
+  .view:not(.nav-layer):not(.nav-top).nav-under { position: relative; }
+  .view.nav-noanim { animation: none !important; }
+  .modal[data-detents] { height: 58vh; height: 58dvh; max-height: 92vh; transition: height 0.38s cubic-bezier(0.32, 0.72, 0, 1); }
+  .modal[data-detents].large { height: 92vh; height: 92dvh; }
+
+  /* ===== v1.28.0: drawn illustrations ===== */
+  :root { --tint: rgba(200, 112, 42, 0.16); }
+  .crumb-art { color: var(--crust); display: block; }
+  .empty { --icon-under: var(--bg); }
+  .empty .icon { opacity: 1; color: var(--crust); display: flex; justify-content: center; }
+  .today-art { display: flex; justify-content: center; margin-bottom: 8px; color: var(--crust); }
+  .starter-art { flex-shrink: 0; display: flex; }
+
   /* ===== v1.26.0: Quick Tools shelf + calculators ===== */
   .qt-head { font-size: 11px; font-weight: 600; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.06em; margin: 4px 0 8px; padding: 0 4px; }
   .qt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
@@ -1639,6 +1658,38 @@
 
 <div class="toast" id="toast"></div>
 
+<script>
+/* Crumb illustrations (v1.28.0): small drawn icons that replace emoji in empty states and cards.
+   Soft crust-tinted fill plus a crust-colored line, drawn on a 64x64 grid. */
+(function () {
+  const S = 'fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
+  const T = 'fill="var(--tint)" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"';
+  const O = 'fill="var(--icon-under, var(--bg-elev))" stroke="none"';
+  const ART = {
+    oven: `<rect x="9" y="8" width="46" height="48" rx="9" ${T}/><path d="M9 22h46" ${S}/>
+      <circle cx="20" cy="15" r="2.4" ${S}/><circle cx="32" cy="15" r="2.4" ${S}/><circle cx="44" cy="15" r="2.4" ${S}/>
+      <rect x="15" y="29" width="34" height="21" rx="4.5" fill="var(--icon-under, var(--bg-elev))" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M20 40h24" ${S} opacity=".4"/><path d="M22 26h20" ${S} opacity=".5"/>`,
+    basket: `<g transform="rotate(-16 19 30)"><rect x="14" y="6" width="10" height="34" rx="5" ${O}/><rect x="14" y="6" width="10" height="34" rx="5" ${T}/><path d="M17 14l4 3M17 21l4 3" ${S} stroke-width="2"/></g>
+      <path d="M27 36c0-10 5-16 12-16s12 6 12 16z" ${O}/><path d="M27 36c0-10 5-16 12-16s12 6 12 16z" ${T}/><path d="M35 27l3 6M42 27l2 6" ${S} stroke-width="2"/>
+      <path d="M8 34h48l-5 22H13z" ${O}/><path d="M8 34h48l-5 22H13z" ${T}/><path d="M10 44h44M12 51h40" ${S} stroke-width="2" opacity=".5"/>`,
+    wheat: `<path d="M32 56V22" ${S}/><ellipse cx="32" cy="14" rx="3.6" ry="6.5" ${T}/>
+      <ellipse cx="24.5" cy="25" rx="3.4" ry="6.5" transform="rotate(-38 24.5 25)" ${T}/><ellipse cx="39.5" cy="25" rx="3.4" ry="6.5" transform="rotate(38 39.5 25)" ${T}/>
+      <ellipse cx="24.5" cy="37" rx="3.4" ry="6.5" transform="rotate(-38 24.5 37)" ${T}/><ellipse cx="39.5" cy="37" rx="3.4" ry="6.5" transform="rotate(38 39.5 37)" ${T}/>
+      <path d="M26 52c3-1 6-1 6 4M38 52c-3-1-6-1-6 4" ${S} opacity=".5"/>`,
+    journal: `<rect x="14" y="8" width="38" height="48" rx="6" ${T}/><path d="M23 8v48" ${S}/><path d="M30 20h16M30 27h10" ${S} opacity=".55"/><path d="M30 46c0-5 3-8 8-8s8 3 8 8z" ${S}/>`,
+    chart: `<rect x="11" y="34" width="10" height="16" rx="3.5" ${T}/><rect x="27" y="22" width="10" height="28" rx="3.5" ${T}/><rect x="43" y="11" width="10" height="39" rx="3.5" ${T}/><path d="M8 55h48" ${S} opacity=".5"/>`,
+    jar: `<defs><clipPath id="crumbJarClip"><path d="M13 22h38v30a7 7 0 0 1-7 7H20a7 7 0 0 1-7-7z"/></clipPath></defs>
+      <g clip-path="url(#crumbJarClip)"><path d="M10 35q6-5 11 0t11 0 11 0 11 0v28H10z" fill="var(--tint)"/></g>
+      <path d="M13 22h38v30a7 7 0 0 1-7 7H20a7 7 0 0 1-7-7z" ${S}/><rect x="16" y="9" width="32" height="10" rx="3.5" ${T}/><path d="M20 19v3M44 19v3" ${S}/>
+      <circle cx="25" cy="46" r="2.6" ${S}/><circle cx="38" cy="50" r="2" ${S}/><circle cx="36" cy="42" r="1.7" ${S}/><circle cx="46" cy="44" r="1.3" ${S}/>`,
+  };
+  window.crumbArt = function (name, size) {
+    const px = size || 64;
+    return `<svg class="crumb-art" viewBox="0 0 64 64" width="${px}" height="${px}" aria-hidden="true">${ART[name] || ''}</svg>`;
+  };
+})();
+</script>
 <script>
   // ============================================================
   // SERVICE WORKER REGISTRATION
@@ -2615,8 +2666,19 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.26.0';
+  const APP_VERSION = '1.28.1';
   const CHANGELOG = [
+    { version: '1.28.1', date: '2026-12-10', notes: [
+      'Redrawn recipe icons: the baguette is now a long diagonal loaf with scoring, the sourdough has a proper scored loaf with an ear, the naan is a charred teardrop of flatbread, and the donut has a softer chocolate glaze.',
+    ]},
+    { version: '1.28.0', date: '2026-12-10', notes: [
+      'New drawn illustrations replace the emoji on empty screens and the starter card: an oven when nothing is baking, a bread basket on the first-launch welcome card, wheat, a journal, a bar chart, and a starter jar. They use Crumb\'s own crust color and match the rest of the app.',
+    ]},
+    { version: '1.27.0', date: '2026-12-10', notes: [
+      'Screens now slide like a native iPhone app: opening a recipe slides it in from the right, and going back slides it out.',
+      'Swipe from the left edge to go back: the screen now follows your finger and slides away as you drag, instead of jumping after you let go.',
+      'Sheets for Grocery List, Dough Temp and Starter Feed open at half height. Drag the top bar up for full height, or down to shrink or close. Tapping a text field also lifts the sheet to full height so the keyboard never covers it.',
+    ]},
     { version: '1.26.0', date: '2026-12-10', notes: [
       'Today screen: when nothing is baking, a Quick Tools shelf fills the space with shortcuts to Cups to Grams, a Dough Temp calculator (what water temperature to use), a Starter Feed calculator (grams of starter, flour and water for a ratio), and your Grocery List with how many items are left.',
     ]},
@@ -3538,7 +3600,7 @@
     if (visibleRecipes.length === 0) {
       list.innerHTML = `
         <div class="empty">
-          <div class="icon">🌾</div>
+          <div class="icon">${crumbArt('wheat')}</div>
           <div class="title">No recipes yet</div>
           <div class="body">Add a recipe to start scheduling bakes. You can import from a photo or type it in.</div>
         </div>`;
@@ -3773,7 +3835,7 @@
     if (visibleBakes.length === 0) {
       list.innerHTML = `
         <div class="empty">
-          <div class="icon">📜</div>
+          <div class="icon">${crumbArt('journal')}</div>
           <div class="title">No bakes logged</div>
           <div class="body">When you finish a bake, you'll be able to save notes and photos here.</div>
         </div>`;
@@ -4057,7 +4119,7 @@
     if (allBakes.length === 0) {
       c.innerHTML = `
         <div class="empty">
-          <div class="icon">📊</div>
+          <div class="icon">${crumbArt('chart')}</div>
           <div class="title">No stats yet</div>
           <div class="body">Bake a few recipes and save them to history — stats will start tracking here.</div>
         </div>`;
@@ -6364,18 +6426,18 @@
   // system so they swap cleanly. Compressed (no extra whitespace) to keep file size down.
   const ICON_SVGS = {
     boule: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="60" rx="22" ry="5" fill="#e8c88a" opacity="0.5"/><ellipse cx="36" cy="38" rx="24" ry="20" fill="#d4852a"/><ellipse cx="36" cy="36" rx="24" ry="20" fill="#e8a040"/><ellipse cx="30" cy="26" rx="9" ry="5" fill="#f5c06a" opacity="0.5"/><path d="M24 32 Q36 28 48 32" stroke="#c07020" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M22 38 Q36 34 50 38" stroke="#c07020" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M30 26 Q28 36 30 46" stroke="#c07020" stroke-width="1.8" stroke-linecap="round" fill="none"/><path d="M42 26 Q44 36 42 46" stroke="#c07020" stroke-width="1.8" stroke-linecap="round" fill="none"/><circle cx="34" cy="30" r="1.2" fill="#f9e8c8" opacity="0.8"/><circle cx="40" cy="33" r="0.9" fill="#f9e8c8" opacity="0.7"/><circle cx="29" cy="35" r="1" fill="#f9e8c8" opacity="0.7"/></svg>',
-    baguette: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="62" rx="28" ry="4" fill="#e8c88a" opacity="0.4"/><rect x="8" y="30" width="56" height="24" rx="12" fill="#d4852a"/><rect x="8" y="28" width="56" height="22" rx="11" fill="#e8a040"/><rect x="14" y="28" width="44" height="8" rx="6" fill="#f5c06a" opacity="0.45"/><line x1="20" y1="30" x2="26" y2="48" stroke="#c07020" stroke-width="1.6" stroke-linecap="round"/><line x1="30" y1="29" x2="36" y2="48" stroke="#c07020" stroke-width="1.6" stroke-linecap="round"/><line x1="40" y1="29" x2="46" y2="48" stroke="#c07020" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="8" cy="39" rx="4" ry="8" fill="#c07020" transform="rotate(-5 8 39)"/><ellipse cx="64" cy="39" rx="4" ry="8" fill="#c07020" transform="rotate(5 64 39)"/></svg>',
-    sourdough: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="62" rx="26" ry="4" fill="#e8c88a" opacity="0.4"/><ellipse cx="36" cy="44" rx="26" ry="14" fill="#c07020"/><ellipse cx="36" cy="42" rx="26" ry="14" fill="#d4852a"/><ellipse cx="36" cy="36" rx="20" ry="14" fill="#e8a040"/><ellipse cx="30" cy="28" rx="8" ry="5" fill="#f5c06a" opacity="0.45"/><path d="M18 30 Q22 22 28 26" stroke="#c07020" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M18 30 Q16 36 20 38" stroke="#a05010" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="42" cy="28" r="1.3" fill="#faf0dc" opacity="0.8"/><circle cx="38" cy="24" r="1" fill="#faf0dc" opacity="0.7"/></svg>',
+    baguette: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="63" rx="26" ry="4" fill="#e8c88a" opacity="0.4"/><g transform="rotate(-32 36 36)"><rect x="2" y="30" width="68" height="20" rx="10" fill="#b8681c"/><rect x="2" y="27" width="68" height="20" rx="10" fill="#d4852a"/><rect x="4" y="27" width="64" height="17" rx="8.5" fill="#e8a040"/><rect x="10" y="29" width="52" height="5" rx="2.5" fill="#f5c06a" opacity="0.55"/><path d="M15 33 Q21 38 18 45 Q14 39 15 33Z" fill="#f7dba0" stroke="#b06018" stroke-width="1.3" stroke-linejoin="round"/><path d="M26 33 Q32 38 29 45 Q25 39 26 33Z" fill="#f7dba0" stroke="#b06018" stroke-width="1.3" stroke-linejoin="round"/><path d="M37 33 Q43 38 40 45 Q36 39 37 33Z" fill="#f7dba0" stroke="#b06018" stroke-width="1.3" stroke-linejoin="round"/><path d="M48 33 Q54 38 51 45 Q47 39 48 33Z" fill="#f7dba0" stroke="#b06018" stroke-width="1.3" stroke-linejoin="round"/><circle cx="60" cy="37" r="1" fill="#faf0dc" opacity="0.7"/><circle cx="9" cy="35" r="1" fill="#faf0dc" opacity="0.7"/></g></svg>',
+    sourdough: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="62" rx="26" ry="4" fill="#e8c88a" opacity="0.4"/><ellipse cx="36" cy="43" rx="26" ry="20" fill="#b8681c"/><ellipse cx="36" cy="40" rx="26" ry="20" fill="#d4852a"/><ellipse cx="36" cy="37" rx="24" ry="18" fill="#e8a040"/><ellipse cx="28" cy="27" rx="11" ry="5" fill="#f5c06a" opacity="0.5"/><path d="M17 42 Q32 20 56 30 Q38 28 17 42Z" fill="#f7dba0" stroke="#8f4f12" stroke-width="1.6" stroke-linejoin="round"/><path d="M17 42 Q32 20 56 30" fill="none" stroke="#b8681c" stroke-width="3.2" stroke-linecap="round" opacity="0.9"/><path d="M20 40 Q33 24 52 30" fill="none" stroke="#f5c06a" stroke-width="1.4" stroke-linecap="round" opacity="0.9"/><circle cx="46" cy="44" r="1.4" fill="#faf0dc" opacity="0.8"/><circle cx="38" cy="49" r="1.1" fill="#faf0dc" opacity="0.7"/><circle cx="27" cy="47" r="1.2" fill="#faf0dc" opacity="0.7"/><circle cx="52" cy="40" r="1" fill="#faf0dc" opacity="0.7"/><circle cx="32" cy="52" r="0.9" fill="#faf0dc" opacity="0.6"/></svg>',
     sandwich: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="63" rx="22" ry="4" fill="#e8c88a" opacity="0.4"/><rect x="14" y="20" width="44" height="40" rx="6" fill="#c07020"/><rect x="16" y="22" width="40" height="36" rx="4" fill="#fce8b8"/><path d="M14 30 Q36 12 58 30 L58 20 Q36 8 14 20 Z" fill="#d4852a"/><path d="M14 30 Q36 12 58 30" stroke="#c07020" stroke-width="2" fill="none"/><ellipse cx="26" cy="38" rx="3" ry="4" fill="#f0d49a" opacity="0.8"/><ellipse cx="36" cy="34" rx="2.5" ry="3" fill="#f0d49a" opacity="0.8"/><ellipse cx="46" cy="40" rx="3" ry="3.5" fill="#f0d49a" opacity="0.8"/><ellipse cx="30" cy="50" rx="2" ry="2.5" fill="#f0d49a" opacity="0.7"/><ellipse cx="43" cy="52" rx="2.5" ry="2" fill="#f0d49a" opacity="0.7"/></svg>',
     focaccia: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="63" rx="28" ry="4" fill="#e8c88a" opacity="0.4"/><rect x="8" y="38" width="56" height="20" rx="5" fill="#b06820"/><rect x="8" y="30" width="56" height="22" rx="5" fill="#d4852a"/><rect x="8" y="28" width="56" height="20" rx="5" fill="#e8a040"/><rect x="10" y="28" width="52" height="8" rx="4" fill="#f5c06a" opacity="0.35"/><circle cx="22" cy="35" r="3" fill="#c07020"/><circle cx="22" cy="35" r="1.5" fill="#a05010"/><circle cx="36" cy="33" r="3" fill="#c07020"/><circle cx="36" cy="33" r="1.5" fill="#a05010"/><circle cx="50" cy="35" r="3" fill="#c07020"/><circle cx="50" cy="35" r="1.5" fill="#a05010"/><circle cx="29" cy="40" r="2.5" fill="#c07020"/><circle cx="29" cy="40" r="1.2" fill="#a05010"/><circle cx="43" cy="40" r="2.5" fill="#c07020"/><circle cx="43" cy="40" r="1.2" fill="#a05010"/><path d="M18 30 Q20 26 22 28" stroke="#5a8a30" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="20" cy="27" r="1" fill="#6aaa38"/><path d="M46 29 Q48 25 50 27" stroke="#5a8a30" stroke-width="1.5" stroke-linecap="round" fill="none"/><circle cx="48" cy="26" r="1" fill="#6aaa38"/><rect x="32" y="30" width="2.5" height="1.5" rx="0.5" fill="#ffffff" opacity="0.8"/><rect x="41" y="33" width="2" height="1.5" rx="0.5" fill="#ffffff" opacity="0.7"/></svg>',
     pizza: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="63" rx="24" ry="4" fill="#e8c88a" opacity="0.4"/><circle cx="36" cy="38" r="24" fill="#d4852a"/><circle cx="36" cy="38" r="24" fill="#e8a040" opacity="0.6"/><circle cx="36" cy="38" r="20" fill="#c84020"/><circle cx="36" cy="38" r="18" fill="#f0cc50"/><ellipse cx="30" cy="34" rx="6" ry="5" fill="#f5d870" opacity="0.85"/><ellipse cx="43" cy="35" rx="5" ry="4.5" fill="#f5d870" opacity="0.85"/><ellipse cx="35" cy="45" rx="5.5" ry="4" fill="#f5d870" opacity="0.85"/><circle cx="28" cy="36" r="4" fill="#b82818"/><circle cx="44" cy="34" r="4" fill="#b82818"/><circle cx="36" cy="46" r="4" fill="#b82818"/><circle cx="35" cy="30" r="3" fill="#b82818"/><circle cx="27" cy="35" r="1.2" fill="#d84030" opacity="0.55"/><circle cx="43" cy="33" r="1.2" fill="#d84030" opacity="0.55"/><circle cx="35" cy="45" r="1.2" fill="#d84030" opacity="0.55"/><circle cx="36" cy="38" r="24" fill="none" stroke="#f5c06a" stroke-width="2.5" opacity="0.4"/></svg>',
     pita: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="63" rx="24" ry="3.5" fill="#e8c88a" opacity="0.4"/><ellipse cx="36" cy="42" rx="26" ry="14" fill="#d4a050"/><ellipse cx="36" cy="40" rx="26" ry="14" fill="#e8bc70"/><ellipse cx="36" cy="36" rx="18" ry="9" fill="#f0cc80" opacity="0.7"/><ellipse cx="28" cy="38" rx="4" ry="3" fill="#c07020" opacity="0.35"/><ellipse cx="44" cy="40" rx="5" ry="3" fill="#c07020" opacity="0.3"/><ellipse cx="36" cy="44" rx="4" ry="2.5" fill="#c07020" opacity="0.25"/><ellipse cx="30" cy="32" rx="7" ry="3" fill="#faf0d0" opacity="0.5"/></svg>',
-    naan: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="38" cy="64" rx="22" ry="3.5" fill="#e8c88a" opacity="0.4"/><path d="M36 14 Q54 20 56 40 Q56 58 36 62 Q20 58 18 40 Q18 22 36 14Z" fill="#c8902a"/><path d="M36 12 Q54 18 56 38 Q56 56 36 60 Q20 56 18 38 Q18 20 36 12Z" fill="#e0a840"/><ellipse cx="36" cy="28" rx="5" ry="4" fill="#8a5010" opacity="0.5"/><ellipse cx="42" cy="42" rx="4" ry="3" fill="#8a5010" opacity="0.4"/><ellipse cx="28" cy="46" rx="3.5" ry="3" fill="#8a5010" opacity="0.35"/><ellipse cx="30" cy="22" rx="6" ry="4" fill="#fce880" opacity="0.45"/><ellipse cx="38" cy="32" rx="1.2" ry="0.7" fill="#2a1a0a" opacity="0.8" transform="rotate(-30 38 32)"/><ellipse cx="34" cy="38" rx="1.2" ry="0.7" fill="#2a1a0a" opacity="0.8" transform="rotate(20 34 38)"/><ellipse cx="44" cy="36" rx="1.2" ry="0.7" fill="#2a1a0a" opacity="0.7" transform="rotate(-10 44 36)"/></svg>',
+    naan: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="65" rx="21" ry="3.5" fill="#e8c88a" opacity="0.4"/><path d="M36 10 C44 23 57 31 57 46 C57 57 48 64 36 64 C24 64 15 57 15 46 C15 31 28 23 36 10Z" fill="#c8902a"/><path d="M36 8 C44 21 57 29 57 44 C57 55 48 62 36 62 C24 62 15 55 15 44 C15 29 28 21 36 8Z" fill="#e8b050"/><path d="M36 14 C42 25 52 32 52 44 C52 52 45 58 36 58 C27 58 20 52 20 44 C20 32 30 25 36 14Z" fill="#f5cc78" opacity="0.55"/><ellipse cx="29" cy="30" rx="4" ry="8" transform="rotate(25 29 30)" fill="#fff3c8" opacity="0.5"/><ellipse cx="38" cy="30" rx="4.2" ry="3" fill="#8a5010" opacity="0.65"/><ellipse cx="45" cy="45" rx="4.5" ry="3.2" fill="#8a5010" opacity="0.6"/><ellipse cx="29" cy="48" rx="4" ry="3" fill="#8a5010" opacity="0.55"/><ellipse cx="38" cy="54" rx="3" ry="2.2" fill="#8a5010" opacity="0.5"/><ellipse cx="34" cy="40" rx="2.4" ry="1.8" fill="#8a5010" opacity="0.5"/><ellipse cx="22" cy="40" rx="1.8" ry="1.3" fill="#8a5010" opacity="0.45"/><rect x="41" y="38" width="3" height="1.4" rx="0.7" fill="#6a9a3a" transform="rotate(30 41 38)"/><rect x="31" y="35" width="3" height="1.4" rx="0.7" fill="#6a9a3a" transform="rotate(-25 31 35)"/><rect x="36" y="48" width="3" height="1.4" rx="0.7" fill="#6a9a3a" transform="rotate(60 36 48)"/><rect x="25" y="43" width="3" height="1.4" rx="0.7" fill="#6a9a3a" transform="rotate(10 25 43)"/></svg>',
     croissant: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="60" rx="26" ry="4" fill="#c8a060" opacity="0.4"/><path d="M14 46 C10 42 10 34 14 28 C17 23 22 20 28 21 C32 16 40 16 44 21 C50 20 55 23 58 28 C62 34 62 42 58 46 C54 50 48 50 44 47 C40 52 32 52 28 47 C24 50 18 50 14 46 Z" fill="#b06018"/><path d="M14 44 C10 40 10 32 14 26 C17 21 22 18 28 19 C32 14 40 14 44 19 C50 18 55 21 58 26 C62 32 62 40 58 44 C54 48 48 48 44 45 C40 50 32 50 28 45 C24 48 18 48 14 44 Z" fill="#d4852a"/><path d="M16 38 C14 34 15 28 18 24 C21 20 25 18 29 19 C33 15 39 15 43 19 C47 18 51 20 54 24 C57 28 58 34 56 38 C52 34 48 32 44 33 C40 28 32 28 28 33 C24 32 20 34 16 38 Z" fill="#e8a040"/><path d="M22 34 C24 26 32 22 36 22 C40 22 48 26 50 34 C46 30 42 28 36 28 C30 28 26 30 22 34 Z" fill="#f0b848" opacity="0.7"/><path d="M26 22 C30 18 36 17 42 19" stroke="#f5c860" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.8"/><path d="M20 30 C26 24 34 22 44 24" stroke="#f5c860" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.55"/><path d="M17 38 C22 32 30 29 42 30" stroke="#f5c860" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.4"/><path d="M14 44 C12 42 11 38 12 34 C13 31 15 29 17 30 C16 34 15 40 14 44 Z" fill="#c07020"/><path d="M58 44 C60 42 61 38 60 34 C59 31 57 29 55 30 C56 34 57 40 58 44 Z" fill="#c07020"/></svg>',
     bagel: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="62" rx="21" ry="4" fill="#c8a060" opacity="0.4"/><path fill-rule="evenodd" fill="#b06018" d="M36 16 a20 20 0 0 1 0 40 a20 20 0 0 1 0 -40 z M36 26 a10 10 0 0 0 0 20 a10 10 0 0 0 0 -20 z"/><path fill-rule="evenodd" fill="#d4852a" d="M36 14 a22 22 0 0 1 0 44 a22 22 0 0 1 0 -44 z M36 26 a10 10 0 0 0 0 20 a10 10 0 0 0 0 -20 z"/><path fill-rule="evenodd" fill="#f0aa48" d="M36 14 a22 22 0 0 1 0 22 a22 22 0 0 1 0 -22 z M36 26 a10 10 0 0 0 0 10 a10 10 0 0 0 0 -10 z"/><ellipse cx="23" cy="24" rx="2.2" ry="1.1" fill="#e8d890" transform="rotate(-30 23 24)"/><ellipse cx="36" cy="16" rx="2.2" ry="1.1" fill="#e8d890"/><ellipse cx="49" cy="24" rx="2.2" ry="1.1" fill="#e8d890" transform="rotate(30 49 24)"/><ellipse cx="56" cy="36" rx="2.2" ry="1.1" fill="#e8d890" transform="rotate(90 56 36)"/><ellipse cx="49" cy="50" rx="2.2" ry="1.1" fill="#e8d890" transform="rotate(-30 49 50)"/><ellipse cx="36" cy="56" rx="2.2" ry="1.1" fill="#e8d890"/><ellipse cx="22" cy="50" rx="2.2" ry="1.1" fill="#e8d890" transform="rotate(30 22 50)"/><ellipse cx="15" cy="36" rx="2.2" ry="1.1" fill="#e8d890" transform="rotate(90 15 36)"/></svg>',
     pretzel: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="63" rx="22" ry="4" fill="#e8c88a" opacity="0.4"/><path d="M36 20 C28 14 14 18 14 28 C14 36 22 40 28 36 C32 32 32 26 36 26 C40 26 40 32 44 36 C50 40 58 36 58 28 C58 18 44 14 36 20Z" stroke="#8a4a08" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M36 20 C28 14 14 18 14 28 C14 36 22 40 28 36 C32 32 32 26 36 26 C40 26 40 32 44 36 C50 40 58 36 58 28 C58 18 44 14 36 20Z" stroke="#d4752a" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M28 38 Q24 50 28 58 Q32 62 36 60 Q40 58 44 58 Q48 50 44 38" stroke="#8a4a08" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M28 38 Q24 50 28 58 Q32 62 36 60 Q40 58 44 58 Q48 50 44 38" stroke="#d4752a" stroke-width="7" stroke-linecap="round" fill="none"/><rect x="24" y="24" width="3" height="2" rx="0.5" fill="#ffffff" opacity="0.9"/><rect x="45" y="22" width="3" height="2" rx="0.5" fill="#ffffff" opacity="0.9"/><rect x="32" y="54" width="3" height="2" rx="0.5" fill="#ffffff" opacity="0.8"/><rect x="38" y="50" width="2.5" height="2" rx="0.5" fill="#ffffff" opacity="0.8"/></svg>',
     cinnamonroll: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="63" rx="22" ry="4" fill="#e8c88a" opacity="0.4"/><circle cx="36" cy="38" r="20" fill="#d4852a"/><path d="M36 20 A18 18 0 1 1 35.99 20" stroke="#f0c860" stroke-width="5" stroke-linecap="round" fill="none"/><path d="M36 25 A13 13 0 1 1 35.99 25" stroke="#c07020" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M36 30 A8 8 0 1 1 35.99 30" stroke="#f0c860" stroke-width="3.5" stroke-linecap="round" fill="none"/><circle cx="36" cy="38" r="5" fill="#c87020"/><circle cx="36" cy="38" r="3" fill="#a05010"/><path d="M22 24 Q29 20 36 22 Q43 20 50 24" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity="0.9"/><path d="M18 30 Q22 27 26 30 Q28 32 26 35" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.75"/><path d="M54 30 Q50 27 46 30 Q44 32 46 35" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.75"/><path d="M17 38 Q21 35 24 38 Q26 41 23 44" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/><path d="M55 38 Q51 35 48 38 Q46 41 49 44" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.65"/><path d="M29 33 Q33 30 36 33 Q39 36 36 40" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" fill="none" opacity="0.7"/><path d="M23 48 Q29 44 36 46 Q43 44 49 48" stroke="#ffffff" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.6"/></svg>',
-    donut: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="62" rx="21" ry="4" fill="#c8a060" opacity="0.4"/><path fill-rule="evenodd" fill="#c87830" d="M36 16 a20 20 0 0 1 0 40 a20 20 0 0 1 0 -40 z M36 27 a9 9 0 0 0 0 18 a9 9 0 0 0 0 -18 z"/><path fill-rule="evenodd" fill="#e09040" d="M36 14 a22 22 0 0 1 0 44 a22 22 0 0 1 0 -44 z M36 27 a9 9 0 0 0 0 18 a9 9 0 0 0 0 -18 z"/><path fill-rule="evenodd" fill="#f472a0" d="M36 14 a22 22 0 0 1 0 44 a22 22 0 0 1 0 -44 z M36 29 a7 7 0 0 0 0 14 a7 7 0 0 0 0 -14 z"/><path fill-rule="evenodd" fill="#f9a8c8" opacity="0.55" d="M36 14 a22 22 0 0 1 0 22 a22 22 0 0 1 0 -22 z M36 29 a7 7 0 0 0 0 7 a7 7 0 0 0 0 -7 z"/><rect x="26" y="19" width="5" height="2" rx="1" fill="#fbbf24" transform="rotate(-30 26 19)"/><rect x="40" y="17" width="5" height="2" rx="1" fill="#34d399" transform="rotate(20 40 17)"/><rect x="50" y="24" width="5" height="2" rx="1" fill="#60a5fa" transform="rotate(60 50 24)"/><rect x="52" y="38" width="5" height="2" rx="1" fill="#f87171" transform="rotate(80 52 38)"/><rect x="44" y="50" width="5" height="2" rx="1" fill="#fbbf24" transform="rotate(-10 44 50)"/><rect x="28" y="51" width="5" height="2" rx="1" fill="#a78bfa" transform="rotate(15 28 51)"/><rect x="17" y="42" width="5" height="2" rx="1" fill="#34d399" transform="rotate(-60 17 42)"/><rect x="16" y="27" width="5" height="2" rx="1" fill="#f472a0" transform="rotate(-40 16 27)"/><rect x="34" y="15" width="5" height="2" rx="1" fill="#60a5fa" transform="rotate(5 34 15)"/></svg>',
+    donut: '<svg viewBox="0 0 72 72" fill="none" xmlns="http://www.w3.org/2000/svg"><ellipse cx="36" cy="62" rx="21" ry="4" fill="#c8a060" opacity="0.4"/><path fill-rule="evenodd" fill="#c87830" d="M36 16 a20 20 0 0 1 0 40 a20 20 0 0 1 0 -40 z M36 27 a9 9 0 0 0 0 18 a9 9 0 0 0 0 -18 z"/><path fill-rule="evenodd" fill="#e09040" d="M36 14 a22 22 0 0 1 0 44 a22 22 0 0 1 0 -44 z M36 27 a9 9 0 0 0 0 18 a9 9 0 0 0 0 -18 z"/><path fill-rule="evenodd" fill="#7a4a2c" d="M36 14 a22 22 0 0 1 0 44 a22 22 0 0 1 0 -44 z M36 29 a7 7 0 0 0 0 14 a7 7 0 0 0 0 -14 z"/><path d="M17 30 A20 20 0 0 1 30 17" stroke="#b0764e" stroke-width="3.2" stroke-linecap="round" fill="none" opacity="0.7"/><rect x="26" y="19" width="5" height="2" rx="1" fill="#f5e6c8" transform="rotate(-30 26 19)"/><rect x="40" y="17" width="5" height="2" rx="1" fill="#e8b060" transform="rotate(20 40 17)"/><rect x="50" y="24" width="5" height="2" rx="1" fill="#a9be86" transform="rotate(60 50 24)"/><rect x="52" y="38" width="5" height="2" rx="1" fill="#f5e6c8" transform="rotate(80 52 38)"/><rect x="44" y="50" width="5" height="2" rx="1" fill="#e8b060" transform="rotate(-10 44 50)"/><rect x="28" y="51" width="5" height="2" rx="1" fill="#f5e6c8" transform="rotate(15 28 51)"/><rect x="17" y="42" width="5" height="2" rx="1" fill="#a9be86" transform="rotate(-60 17 42)"/><rect x="16" y="27" width="5" height="2" rx="1" fill="#e8b060" transform="rotate(-40 16 27)"/><rect x="34" y="15" width="5" height="2" rx="1" fill="#f5e6c8" transform="rotate(5 34 15)"/></svg>',
   };
 
   // Render a recipe icon at a given size. Returns inline HTML.
@@ -7429,12 +7491,14 @@ Here is the recipe:
           daysSinceLine = `<div style="font-size: 13px; color: var(--ink-soft); margin-bottom: 14px;">Last baked ${daysStr}</div>`;
         }
       }
+      // Brand-new install (no recipes, no history): show the welcome version instead.
+      const isFirstRun = liveItems(state.recipes).length === 0 && allBakesForNudge.length === 0;
       sections.push(`
         <div class="card" style="text-align: center; padding: 28px 20px;">
-          <div style="font-size: 32px; margin-bottom: 8px;">🥖</div>
-          <div style="font-family: 'Fraunces', serif; font-size: 17px; color: var(--ink); margin-bottom: 4px;">Nothing baking right now</div>
+          <div class="today-art">${crumbArt(isFirstRun ? 'basket' : 'oven', 64)}</div>
+          <div style="font-family: 'Fraunces', serif; font-size: 17px; color: var(--ink); margin-bottom: 4px;">${isFirstRun ? 'Welcome to Crumb' : 'Nothing baking right now'}</div>
           ${daysSinceLine}
-          <button class="btn btn-primary" data-today-start-bake style="margin-top: ${daysSinceLine ? '0' : '10px'};">Pick Your Next Bake</button>
+          <button class="btn btn-primary" data-today-start-bake style="margin-top: ${daysSinceLine ? '0' : '10px'};">${isFirstRun ? 'Add Your First Recipe' : 'Pick Your Next Bake'}</button>
         </div>
       `);
       // v1.26.0: Quick Tools shelf, shown only while nothing is baking. The grocery
@@ -7570,7 +7634,7 @@ Here is the recipe:
         sections.push(`
           <div class="card" data-today-goto-starter style="cursor: pointer;">
             <div style="display: flex; align-items: center; gap: 10px;">
-              <div style="font-size: 22px;">🫙</div>
+              <div class="starter-art">${crumbArt('jar', 36)}</div>
               <div style="flex: 1; min-width: 0;">
                 <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-mute);">Starter</div>
                 <div style="font-size: 14px; color: var(--ink); margin-top: 1px;">${alreadyFedForSoonest ? escapeHtml(timing) : `Next feed ${escapeHtml(timing)}`}</div>
@@ -7632,7 +7696,7 @@ Here is the recipe:
     if (sections.length === 0) {
       el.innerHTML = `
         <div class="empty">
-          <div class="icon">🍞</div>
+          <div class="icon">${crumbArt('basket')}</div>
           <div class="title">Welcome to Crumb</div>
           <div class="body">Start your first bake from the Recipes tab to see it here.</div>
         </div>`;
@@ -7706,7 +7770,7 @@ Here is the recipe:
     if (bakes.length === 0) {
       list.innerHTML = `
         <div class="empty">
-          <div class="icon">🥖</div>
+          <div class="icon">${crumbArt('oven')}</div>
           <div class="title">No active bakes</div>
           <div class="body">Start a bake from any recipe to see it here. You can run up to ${MAX_ACTIVE_BAKES} bakes at once.</div>
         </div>`;
@@ -11528,6 +11592,7 @@ Here is the recipe:
         </div>
       </div>`;
     document.body.appendChild(m);
+    if (window.crumbSheetDetents) window.crumbSheetDetents(m);
 
     const close = () => hideModal('modal-grocery');
     $('[data-close]', m).addEventListener('click', close);
@@ -11928,6 +11993,7 @@ Here is the recipe:
         <div class="modal-body">${bodyHtml}</div>
       </div>`;
     document.body.appendChild(m);
+    if (window.crumbSheetDetents) window.crumbSheetDetents(m);
     const close = () => hideModal(id);
     m.querySelector('[data-close]').addEventListener('click', close);
     m.addEventListener('click', (e) => { if (e.target === m) close(); });
@@ -12069,68 +12135,7 @@ Here is the recipe:
     }
   } catch (e) {}
 
-  /* ---- 3. Drag a sheet down by its title bar to dismiss it ---- */
-  try {
-    let drag = null;
-    document.addEventListener('touchstart', (e) => {
-      if (e.touches.length !== 1) return;
-      const header = e.target.closest('.modal-header');
-      if (!header || e.target.closest('button, input, textarea, select, a')) return;
-      const backdrop = header.closest('.modal-backdrop.show');
-      const modal = header.closest('.modal');
-      const closeBtn = backdrop && backdrop.querySelector('[data-close]');
-      if (!backdrop || !modal || !closeBtn) return;       // e.g. the Confirm dialog: not draggable
-      drag = { y0: e.touches[0].clientY, t0: Date.now(), dy: 0, modal, closeBtn };
-      modal.style.transition = 'none';
-    }, { passive: true });
-    document.addEventListener('touchmove', (e) => {
-      if (!drag) return;
-      drag.dy = Math.max(0, e.touches[0].clientY - drag.y0);
-      drag.modal.style.transform = 'translateY(' + drag.dy + 'px)';
-    }, { passive: true });
-    const endDrag = () => {
-      if (!drag) return;
-      const d = drag; drag = null;
-      const v = d.dy / Math.max(1, Date.now() - d.t0);     // px per ms
-      const m = d.modal;
-      m.style.transition = 'transform 0.22s cubic-bezier(0.32, 0.72, 0, 1)';
-      if (d.dy > 110 || (d.dy > 40 && v > 0.5)) {
-        m.style.transform = 'translateY(100%)';
-        setTimeout(() => { d.closeBtn.click(); m.style.transition = ''; m.style.transform = ''; }, 200);
-        try { haptic('light'); } catch (e) {}
-      } else {
-        m.style.transform = '';
-        setTimeout(() => { m.style.transition = ''; }, 240);
-      }
-    };
-    document.addEventListener('touchend', endDrag, { passive: true });
-    document.addEventListener('touchcancel', endDrag, { passive: true });
-  } catch (e) {}
-
-  /* ---- 4. Swipe from the left edge to go back (recipe schedule screen) ---- */
-  try {
-    let edge = null;
-    document.addEventListener('touchstart', (e) => {
-      edge = null;
-      if (e.touches.length !== 1) return;
-      const t = e.touches[0];
-      if (t.clientX > 24) return;
-      const sched = document.getElementById('view-schedule');
-      if (!sched || !sched.classList.contains('active')) return;
-      if (document.querySelector('.modal-backdrop.show')) return;
-      edge = { x: t.clientX, y: t.clientY };
-    }, { passive: true });
-    document.addEventListener('touchend', (e) => {
-      if (!edge) return;
-      const t = e.changedTouches[0];
-      const dx = t.clientX - edge.x, dy = Math.abs(t.clientY - edge.y);
-      edge = null;
-      if (dx > 80 && dy < 70) {
-        const back = document.getElementById('back-to-recipes');
-        if (back) { try { haptic('light'); } catch (e2) {} back.click(); }
-      }
-    }, { passive: true });
-  } catch (e) {}
+  /* (sections 3 and 4, sheet dragging and swipe-back, moved to the navFeel script below in v1.27.0) */
 
   /* ---- 5. Swipe a recipe or a past bake to the left to reveal Delete ---- */
   try {
@@ -12275,6 +12280,238 @@ Here is the recipe:
       if (Date.now() < suppressClickUntil && info) { e.stopPropagation(); e.preventDefault(); return; }
       if (info && openRow && info.row === openRow) { e.stopPropagation(); e.preventDefault(); closeRow(openRow); }
     }, true);
+  } catch (e) {}
+})();
+</script>
+<script>
+/* ============================================================================
+   NAV FEEL (v1.27.0): screens slide like a native navigation stack, the left-edge
+   swipe-back follows your finger, and sheets can rest at half height or full height.
+   Self-contained and defensive: if anything here fails, the app falls back to the
+   plain instant screen changes it had before.
+   ============================================================================ */
+(function navFeel() {
+  'use strict';
+  const EASE = 'cubic-bezier(0.32, 0.72, 0, 1)';
+  const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+  const canAnimate = typeof Element !== 'undefined' && !!Element.prototype.animate;
+  let skipNext = false;       // set when a swipe already animated the change
+  let busy = false;
+
+  function noFade(el) {
+    el.classList.add('nav-noanim');
+    setTimeout(() => el.classList.remove('nav-noanim'), 80);
+  }
+  function layer(el, viewportTop, cls) {
+    el.classList.add('nav-layer', cls);
+    el.style.top = (viewportTop + window.scrollY) + 'px';
+  }
+  function unlayer(el) {
+    el.classList.remove('nav-layer', 'nav-top', 'nav-under');
+    el.style.removeProperty('top');
+    el.style.removeProperty('transform');
+  }
+  const run = (el, from, to, ms) => el.animate([{ transform: from }, { transform: to }], { duration: ms, easing: EASE, fill: 'forwards' });
+
+  /* ---- 1. Slide transitions into and out of a recipe's schedule screen ---- */
+  try {
+    const orig = window.switchView;
+    if (typeof orig === 'function') {
+      window.switchView = function (id) {
+        const prev = document.querySelector('.view.active');
+        const prevTop = prev ? prev.getBoundingClientRect().top : 0;
+        const result = orig.apply(this, arguments);
+        try {
+          const next = document.getElementById(id);
+          if (skipNext) { skipNext = false; if (next) noFade(next); return result; }
+          const pushing = id === 'view-schedule';
+          const popping = prev && prev.id === 'view-schedule';
+          if (!canAnimate || reduced() || !prev || !next || prev === next || !(pushing || popping) || busy) return result;
+          busy = true;
+          noFade(next);
+          const W = window.innerWidth;
+          let a, b;
+          if (pushing) {
+            layer(prev, prevTop, 'nav-under');
+            next.classList.add('nav-top');
+            a = run(next, `translateX(${W}px)`, 'translateX(0px)', 380);
+            b = run(prev, 'translateX(0px)', `translateX(${-W * 0.28}px)`, 380);
+          } else {
+            layer(prev, prevTop, 'nav-top');
+            next.classList.add('nav-under');
+            a = run(prev, 'translateX(0px)', `translateX(${W}px)`, 340);
+            b = run(next, `translateX(${-W * 0.28}px)`, 'translateX(0px)', 340);
+          }
+          const done = () => {
+            [a, b].forEach(x => { try { x.cancel(); } catch (e) {} });
+            unlayer(prev); next.classList.remove('nav-top', 'nav-under');
+            busy = false;
+          };
+          a.finished.then(done, done);
+        } catch (e) { busy = false; }
+        return result;
+      };
+    }
+  } catch (e) {}
+
+  /* ---- 2. Swipe from the left edge: the schedule screen follows your finger ---- */
+  try {
+    let sw = null;
+    const sched = () => document.getElementById('view-schedule');
+    document.addEventListener('touchstart', (e) => {
+      sw = null;
+      if (e.touches.length !== 1 || busy) return;
+      const t = e.touches[0];
+      if (t.clientX > 24) return;
+      const s = sched();
+      if (!s || !s.classList.contains('active')) return;
+      if (document.querySelector('.modal-backdrop.show')) return;
+      sw = { x0: t.clientX, y0: t.clientY, t0: Date.now(), mode: 'wait', dx: 0 };
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!sw) return;
+      const t = e.touches[0];
+      const dx = t.clientX - sw.x0, dy = t.clientY - sw.y0;
+      if (sw.mode === 'wait') {
+        if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { sw = null; return; }
+        if (dx > 10 && dx > Math.abs(dy) * 1.2) {
+          const under = document.getElementById('view-recipes');
+          const out = sched();
+          if (!under || !out || !canAnimate) { sw = null; return; }
+          const header = document.querySelector('header');
+          const top = header ? header.getBoundingClientRect().bottom : 0;
+          layer(under, top, 'nav-under');
+          out.classList.add('nav-top');
+          sw.mode = 'drag'; sw.under = under; sw.out = out; sw.W = window.innerWidth;
+          busy = true;
+        } else return;
+      }
+      if (e.cancelable) e.preventDefault();
+      sw.dx = Math.max(0, dx);
+      sw.out.style.transform = `translateX(${sw.dx}px)`;
+      sw.under.style.transform = `translateX(${-28 * (1 - Math.min(1, sw.dx / sw.W))}%)`;
+    }, { passive: false });
+
+    const finish = () => {
+      if (!sw) return;
+      const s = sw; sw = null;
+      if (s.mode !== 'drag') return;
+      const v = s.dx / Math.max(1, Date.now() - s.t0);
+      const commit = s.dx > s.W * 0.33 || (s.dx > 30 && v > 0.5);
+      const ms = Math.round(120 + 220 * (commit ? 1 - s.dx / s.W : s.dx / s.W));
+      const toOut = commit ? `translateX(${s.W}px)` : 'translateX(0px)';
+      const toUnder = commit ? 'translateX(0px)' : `translateX(${-s.W * 0.28}px)`;
+      const a = run(s.out, `translateX(${s.dx}px)`, toOut, ms);
+      const b = run(s.under, `translateX(${-28 * (1 - Math.min(1, s.dx / s.W))}%)`, toUnder, ms);
+      const done = () => {
+        [a, b].forEach(x => { try { x.cancel(); } catch (e) {} });
+        s.out.style.removeProperty('transform');
+        unlayer(s.under);
+        s.out.classList.remove('nav-top');
+        busy = false;
+        if (commit) {
+          skipNext = true;
+          try { haptic('light'); } catch (e) {}
+          const back = document.getElementById('back-to-recipes');
+          if (back) back.click(); else skipNext = false;
+        }
+      };
+      a.finished.then(done, done);
+    };
+    document.addEventListener('touchend', finish, { passive: true });
+    document.addEventListener('touchcancel', finish, { passive: true });
+  } catch (e) {}
+
+  /* ---- 3. Sheets: drag by the title bar or grabber. Sheets marked with
+          data-detents rest at half height and can be pulled up to full height ---- */
+  try {
+    window.crumbSheetDetents = function (backdrop) {
+      const m = backdrop && backdrop.querySelector('.modal');
+      if (!m || m.hasAttribute('data-detents')) return;
+      m.setAttribute('data-detents', '1');
+      let wasShown = backdrop.classList.contains('show');
+      new MutationObserver(() => {
+        const shown = backdrop.classList.contains('show');
+        if (shown && !wasShown) { m.classList.remove('large'); m.style.removeProperty('height'); }
+        wasShown = shown;
+      }).observe(backdrop, { attributes: true, attributeFilter: ['class'] });
+    };
+    // Typing in a half-height sheet: lift it to full height so the keyboard doesn't cover the fields.
+    document.addEventListener('focusin', (e) => {
+      const m = e.target.closest && e.target.closest('.modal[data-detents]');
+      if (m && e.target.matches('input, textarea, select')) m.classList.add('large');
+    });
+
+    let drag = null;
+    document.addEventListener('touchstart', (e) => {
+      drag = null;
+      if (e.touches.length !== 1) return;
+      const modal = e.target.closest('.modal');
+      const backdrop = modal && modal.closest('.modal-backdrop.show');
+      const closeBtn = backdrop && backdrop.querySelector('[data-close]');
+      if (!modal || !backdrop || !closeBtn) return;          // e.g. the Confirm dialog: not draggable
+      const y = e.touches[0].clientY;
+      const grabber = (y - modal.getBoundingClientRect().top) < 30;
+      const header = e.target.closest('.modal-header');
+      if (!grabber && !header) return;
+      if (!grabber && e.target.closest('button, input, textarea, select, a')) return;
+      drag = {
+        y0: y, t0: Date.now(), dy: 0, modal, closeBtn,
+        det: modal.hasAttribute('data-detents'),
+        large: modal.classList.contains('large'),
+        h0: modal.getBoundingClientRect().height, vh: window.innerHeight,
+      };
+      modal.style.transition = 'none';
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!drag) return;
+      drag.dy = e.touches[0].clientY - drag.y0;
+      const m = drag.modal;
+      if (drag.det && !drag.large && drag.dy < 0) {
+        m.style.height = Math.min(drag.vh * 0.92, drag.h0 - drag.dy) + 'px';
+        m.style.transform = '';
+      } else {
+        m.style.transform = 'translateY(' + Math.max(0, drag.dy) + 'px)';
+      }
+    }, { passive: true });
+
+    const endDrag = () => {
+      if (!drag) return;
+      const d = drag; drag = null;
+      const m = d.modal;
+      const v = d.dy / Math.max(1, Date.now() - d.t0);         // px per ms, down is positive
+      m.style.transition = 'transform 0.25s ' + EASE + ', height 0.38s ' + EASE;
+      const dismiss = () => {
+        m.style.transform = 'translateY(100%)';
+        setTimeout(() => {
+          d.closeBtn.click();
+          m.style.transition = ''; m.style.transform = ''; m.style.removeProperty('height'); m.classList.remove('large');
+        }, 220);
+        try { haptic('light'); } catch (e) {}
+      };
+      const settle = () => {
+        m.style.transform = ''; m.style.removeProperty('height');
+        setTimeout(() => { m.style.transition = ''; }, 420);
+      };
+      if (!d.det) {
+        if (d.dy > 110 || (d.dy > 40 && v > 0.5)) dismiss();
+        else { m.style.transform = ''; setTimeout(() => { m.style.transition = ''; }, 260); }
+        return;
+      }
+      if (!d.large) {
+        if (d.dy < -40 || (d.dy < -15 && v < -0.4)) { m.classList.add('large'); settle(); try { haptic('light'); } catch (e) {} }
+        else if (d.dy > 110 || (d.dy > 40 && v > 0.5)) dismiss();
+        else settle();
+      } else {
+        if (d.dy > 260 || (d.dy > 60 && v > 1.0)) dismiss();
+        else if (d.dy > 90 || (d.dy > 40 && v > 0.4)) { m.classList.remove('large'); settle(); try { haptic('light'); } catch (e) {} }
+        else settle();
+      }
+    };
+    document.addEventListener('touchend', endDrag, { passive: true });
+    document.addEventListener('touchcancel', endDrag, { passive: true });
   } catch (e) {}
 })();
 </script>
