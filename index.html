@@ -790,8 +790,6 @@
   .ct-row + .ct-row::before { content: ''; position: absolute; top: 0; left: 14px; right: 0; border-top: 0.5px solid var(--line); }
   .ct-row:active, .ct-row.editing { background: var(--bg-warm); }
   .ct-name { flex: 1; min-width: 0; font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
-  #ct-pick { width: 100%; }
-  #ct-calc .tool-result { box-shadow: none; background: var(--bg-warm); }
 
   /* ===== v1.27.0: navigation feel ===== */
   .view.nav-layer { display: block !important; position: absolute; left: 0; right: 0; min-height: 100vh; background: var(--bg); pointer-events: none; animation: none !important; }
@@ -1499,7 +1497,7 @@
           </div>
           <div class="settings-row-text">
             <div class="settings-row-label">Container Weights</div>
-            <div class="settings-row-sub">Bowls and jars, in grams</div>
+            <div class="settings-row-sub">Weights of your bowls and jars</div>
           </div>
           <svg class="settings-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
         </button>
@@ -1619,9 +1617,10 @@
 
       <!-- PANEL: Container Weights -->
       <div id="settings-panel-containers" style="display: none;">
-        <p class="help" style="margin: 0 0 12px 4px;">Save what your bowls, jars and proofing tubs weigh, so you can work out the dough inside from the scale reading.</p>
+        <p class="help" style="margin: 0 0 12px 4px;">A quick reference for what your bowls, jars and proofing tubs weigh empty, in grams.</p>
         <div id="ct-list"></div>
-        <div class="tool-card" id="ct-form">
+        <button class="btn btn-primary" id="ct-add" style="width: 100%; margin-bottom: 14px;">Add a Container</button>
+        <div class="tool-card" id="ct-form" style="display: none;">
           <div class="ct-title" id="ct-form-title">Add a container</div>
           <div class="field"><label for="ct-name">Name</label>
             <input id="ct-name" type="text" placeholder="Large Pyrex bowl" autocomplete="off" autocapitalize="words" maxlength="40"></div>
@@ -1632,15 +1631,6 @@
             <button class="btn btn-ghost" id="ct-cancel" style="display: none;">Cancel</button>
             <button class="btn btn-ghost" id="ct-delete" style="display: none; color: var(--warn);">Delete</button>
           </div>
-        </div>
-        <div class="tool-card" id="ct-calc">
-          <div class="ct-title">Dough weight</div>
-          <div class="field"><label for="ct-pick">Container</label><select id="ct-pick"></select></div>
-          <div class="field"><label for="ct-reading">Scale reads (g)</label>
-            <input id="ct-reading" type="text" inputmode="decimal" placeholder="1450" autocomplete="off"></div>
-          <div class="field"><label for="ct-want">Or: dough I want inside (g)</label>
-            <input id="ct-want" type="text" inputmode="decimal" placeholder="850" autocomplete="off"></div>
-          <div class="tool-result" id="ct-result" style="margin-top: 0;"></div>
         </div>
       </div>
 
@@ -2727,8 +2717,11 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.29.0';
+  const APP_VERSION = '1.29.1';
   const CHANGELOG = [
+    { version: '1.29.1', date: '2026-12-11', notes: [
+      'Container Weights is now a simple library: a clean list of your bowls, jars and tubs with their weights in grams. The dough calculator was removed. Tap a container to edit it, or tap Add a Container to save a new one.',
+    ]},
     { version: '1.29.0', date: '2026-12-11', notes: [
       'Container Weights: save what your bowls, jars and proofing tubs weigh in grams (Settings, or the Containers button on a recipe). A small calculator turns the scale reading into dough weight, or tells you what the scale should read for the amount of dough you want. Saved on this device only.',
     ]},
@@ -12170,36 +12163,15 @@ Here is the recipe:
      CONTAINER WEIGHTS (v1.29.0): saved on this device only, like the grocery list
      ------------------------------------------------------------------------ */
   const CT_KEY = 'crumb-containers-v1';
-  let cont = { items: [], pick: '' };
+  let cont = { items: [] };
   let ctEditing = null;
+  let ctAdding = false;
   try {
     const raw = JSON.parse(localStorage.getItem(CT_KEY) || 'null');
-    if (raw && Array.isArray(raw.items)) cont = { items: raw.items.filter(i => i && i.id && i.name && isFinite(i.g)), pick: raw.pick || '' };
+    if (raw && Array.isArray(raw.items)) cont = { items: raw.items.filter(i => i && i.id && i.name && isFinite(i.g)) };
   } catch (e) {}
   function ctSave() { try { localStorage.setItem(CT_KEY, JSON.stringify(cont)); } catch (e) {} }
   const ctG = (g) => (Math.abs(g - Math.round(g)) < 0.05 ? String(Math.round(g)) : (Math.round(g * 10) / 10).toString()) + ' g';
-
-  function ctCalc() {
-    const out = document.getElementById('ct-result');
-    if (!out) return;
-    const sel = document.getElementById('ct-pick');
-    const c = cont.items.find(i => i.id === (sel && sel.value));
-    if (!c) { out.innerHTML = ''; return; }
-    cont.pick = c.id; ctSave();
-    const reading = num(document.getElementById('ct-reading').value);
-    const want = num(document.getElementById('ct-want').value);
-    let html = '';
-    if (reading != null) {
-      const net = reading - c.g;
-      html += net < 0
-        ? `<div class="tool-sub">The scale reading is lighter than the ${esc(c.name)} (${ctG(c.g)}).</div>`
-        : `<div class="tool-sub">Dough inside</div><div class="tool-big">${ctG(net)}</div>`;
-    }
-    if (want != null && want >= 0) {
-      html += `<div class="tool-sub" style="${html ? 'margin-top: 10px;' : ''}">Scale should read</div><div class="tool-big">${ctG(want + c.g)}</div>`;
-    }
-    out.innerHTML = html || '<div class="tool-sub">Enter what the scale reads, or how much dough you want inside.</div>';
-  }
 
   function renderContainers() {
     const list = document.getElementById('ct-list');
@@ -12212,24 +12184,19 @@ Here is the recipe:
             <span class="g-qty">${ctG(i.g)}</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color: var(--ink-mute); flex-shrink: 0;"><path d="M9 18l6-6-6-6"/></svg>
           </div>`).join('')}</div>`
-      : `<div class="empty" style="padding: 8px 12px 18px;"><div class="body">No containers yet. Add your first one below.</div></div>`;
-    const sel = document.getElementById('ct-pick');
-    if (sel) {
-      sel.innerHTML = items.map(i => `<option value="${esc(i.id)}">${esc(i.name)} (${ctG(i.g)})</option>`).join('');
-      if (items.some(i => i.id === cont.pick)) sel.value = cont.pick;
-    }
-    const calc = document.getElementById('ct-calc');
-    if (calc) calc.style.display = items.length ? '' : 'none';
+      : `<div class="empty" style="padding: 8px 12px 18px;"><div class="body">No containers yet. Tap Add a Container to save your first one.</div></div>`;
     // form state
     const editing = ctEditing && cont.items.find(i => i.id === ctEditing);
+    const adding = ctAdding || !!editing;
+    document.getElementById('ct-form').style.display = adding ? '' : 'none';
+    document.getElementById('ct-add').style.display = adding ? 'none' : '';
     document.getElementById('ct-form-title').textContent = editing ? 'Edit container' : 'Add a container';
     document.getElementById('ct-save').textContent = editing ? 'Save Changes' : 'Add Container';
-    document.getElementById('ct-cancel').style.display = editing ? '' : 'none';
+    document.getElementById('ct-cancel').style.display = adding ? '' : 'none';
     document.getElementById('ct-delete').style.display = editing ? '' : 'none';
-    ctCalc();
   }
   function ctResetForm() {
-    ctEditing = null;
+    ctEditing = null; ctAdding = false;
     document.getElementById('ct-name').value = '';
     document.getElementById('ct-weight').value = '';
     renderContainers();
@@ -12238,9 +12205,15 @@ Here is the recipe:
   (function wireContainers() {
     const panel = document.getElementById('settings-panel-containers');
     if (!panel) return;
-    document.getElementById('settings-row-containers').addEventListener('click', () => { renderContainers(); showSettingsPanel('containers'); });
-    panel.addEventListener('input', (e) => { if (e.target.closest('#ct-calc')) ctCalc(); });
-    panel.addEventListener('change', (e) => { if (e.target.id === 'ct-pick') ctCalc(); });
+    document.getElementById('settings-row-containers').addEventListener('click', () => { ctAdding = false; ctEditing = null; renderContainers(); showSettingsPanel('containers'); });
+    document.getElementById('ct-add').addEventListener('click', () => {
+      ctEditing = null; ctAdding = true;
+      document.getElementById('ct-name').value = '';
+      document.getElementById('ct-weight').value = '';
+      renderContainers();
+      document.getElementById('ct-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(() => { try { document.getElementById('ct-name').focus(); } catch (e) {} }, 250);
+    });
     document.getElementById('ct-list').addEventListener('click', (e) => {
       const row = e.target.closest('[data-ct]');
       if (!row) return;
@@ -12259,7 +12232,7 @@ Here is the recipe:
       if (g == null || g <= 0 || g > 50000) { toast('Enter a weight in grams'); return; }
       const editing = ctEditing && cont.items.find(i => i.id === ctEditing);
       if (editing) { editing.name = name; editing.g = g; }
-      else { const id = uid(); cont.items.push({ id, name, g }); cont.pick = id; }
+      else { cont.items.push({ id: uid(), name, g }); }
       ctSave();
       try { haptic('success'); } catch (e) {}
       toast(editing ? 'Saved' : 'Container added');
@@ -12275,7 +12248,6 @@ Here is the recipe:
       });
       if (ok !== 'yes') return;
       cont.items = cont.items.filter(i => i.id !== c.id);
-      if (cont.pick === c.id) cont.pick = '';
       ctSave(); ctResetForm();
     });
   })();
