@@ -739,6 +739,63 @@
   nav.tabs button { font-size: 10.5px; font-weight: 500; }
   .mode-tab { font-weight: 500; }
   #today-content .card[style*="text-align: center"] > div[style*="font-size: 13px"] + [data-today-start-bake] { margin-top: 0 !important; }
+
+  /* ===== v1.25.0: grocery list, header cart, cups-to-grams chart ===== */
+  .hdr-circle { position: relative; background: var(--bg-elev); border: 1px solid var(--line); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink-soft); padding: 0; flex-shrink: 0; }
+  #grocery-badge { position: absolute; top: -5px; right: -5px; min-width: 17px; height: 17px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: var(--crust); color: #fff; font-family: 'Inter', sans-serif; font-size: 10px; font-weight: 700; line-height: 17px; text-align: center; }
+  header.scrolled .hdr-circle { }
+  .ing-tools { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0 14px; }
+  .g-add { display: flex; gap: 8px; margin-bottom: 12px; }
+  .g-add input { flex: 1; min-width: 0; }
+  .g-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 14px; background: var(--bg-warm); padding: 4px; border-radius: var(--radius); }
+  .g-head { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-mute); margin: 16px 4px 6px; }
+  .g-group { background: var(--bg-elev); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .g-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+  .g-row + .g-row::before { content: ''; position: absolute; top: 0; left: 50px; right: 0; border-top: 0.5px solid var(--line); }
+  .g-row:active { background: var(--bg-warm); }
+  .g-check { flex: 0 0 auto; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--ink-mute); display: flex; align-items: center; justify-content: center; box-sizing: border-box; color: #fff; }
+  .g-check svg { width: 13px; height: 13px; }
+  .g-row.done .g-check { background: var(--crust); border-color: var(--crust); }
+  .g-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .g-name { font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
+  .g-sub { font-size: 12px; color: var(--ink-mute); overflow-wrap: anywhere; }
+  .g-qty { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+  .g-row.done .g-name, .g-row.done .g-qty { color: var(--ink-mute); text-decoration: line-through; }
+  .g-del { flex: 0 0 auto; background: none; border: none; color: var(--ink-mute); font-size: 14px; padding: 6px 4px 6px 8px; cursor: pointer; opacity: 0.7; }
+  .g-actions { margin-top: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .g-actions-row { display: flex; gap: 8px; justify-content: center; }
+  .cv-head { font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-mute); margin: 16px 4px 6px; }
+  .cv-group { background: var(--bg-elev); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+  .cv-row { padding: 11px 14px 12px; position: relative; }
+  .cv-row + .cv-row::before { content: ''; position: absolute; top: 0; left: 14px; right: 0; border-top: 0.5px solid var(--line); }
+  .cv-name { font-size: 15px; color: var(--ink); margin-bottom: 7px; }
+  .cv-note { display: block; font-size: 11px; color: var(--ink-mute); margin-top: 1px; }
+  .cv-cells { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .cv-cell { text-align: center; }
+  .cv-cell b { display: block; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .cv-cell span { display: block; font-size: 10px; color: var(--ink-mute); margin-top: 1px; white-space: nowrap; }
+  .cv-cell.off b { color: var(--ink-mute); opacity: 0.45; font-weight: 400; }
+  .cv-row { display: block; }
+  .cv-each { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; font-weight: 600; color: var(--ink); }
+  #bulk-grocery-btn { white-space: nowrap; }
+
+  /* ===== v1.26.0: Quick Tools shelf + calculators ===== */
+  .qt-head { font-size: 11px; font-weight: 600; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.06em; margin: 4px 0 8px; padding: 0 4px; }
+  .qt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+  .qt-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; background: var(--bg-elev); border: none; border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 14px; cursor: pointer; font-family: inherit; color: var(--ink); min-width: 0; -webkit-tap-highlight-color: transparent; transition: transform .12s, background .12s; }
+  .qt-tile:active { transform: scale(0.97); background: var(--bg-warm); }
+  .qt-ic { width: 34px; height: 34px; border-radius: 9px; display: flex; align-items: center; justify-content: center; color: #fff; margin-bottom: 8px; }
+  .qt-ic svg { width: 19px; height: 19px; }
+  .qt-label { font-family: 'Fraunces', serif; font-size: 16px; font-weight: 500; letter-spacing: -0.01em; }
+  .qt-sub { font-size: 12px; color: var(--ink-mute); }
+  .tool-result { background: var(--bg-elev); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px; text-align: center; margin-top: 4px; }
+  #dt-result { position: sticky; top: 0; z-index: 3; box-shadow: 0 6px 14px -6px rgba(0,0,0,0.18), var(--shadow-sm); }
+  .tool-big { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 40px; font-weight: 500; color: var(--crust); margin: 4px 0; }
+  .tool-sub { font-size: 13px; color: var(--ink-mute); line-height: 1.45; }
+  .tool-row { display: flex; justify-content: space-between; align-items: baseline; padding: 10px 2px; font-size: 17px; }
+  .tool-row + .tool-row { border-top: 0.5px solid var(--line); }
+  .tool-row b { font-family: 'JetBrains Mono', ui-monospace, monospace; font-weight: 500; }
+  .fd-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 </style>
 </head>
 <body>
@@ -751,6 +808,10 @@
          anywhere in the app, regardless of which tab is active. Previously this was
          only on the Recipes tab, which became a discoverability problem once Today
          (not Recipes) became the default landing tab in v1.19.0. -->
+    <button id="btn-open-grocery" aria-label="Grocery list" class="hdr-circle">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/></svg>
+      <span id="grocery-badge" style="display:none">0</span>
+    </button>
     <button id="btn-open-settings" aria-label="Settings" style="background: var(--bg-elev); border: 1px solid var(--line); border-radius: 50%; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink-soft); padding: 0; flex-shrink: 0;">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
@@ -795,6 +856,7 @@
   <div id="bulk-action-bar" class="bulk-action-bar" style="display: none;">
     <div class="count" id="bulk-count">0 selected</div>
     <div style="display: flex; gap: 8px;">
+      <button id="bulk-grocery-btn">Groceries</button>
       <button id="bulk-move-btn">Move</button>
       <button id="bulk-delete-btn" class="danger">Delete</button>
       <button id="bulk-cancel-btn">Cancel</button>
@@ -1378,6 +1440,17 @@
           <svg class="settings-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
         </button>
 
+        <button class="settings-row" id="settings-row-conversions">
+          <div class="settings-row-icon" style="background: var(--crust);">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 7l-3 6a4 4 0 0 0 6 0L5 7zM19 7l-3 6a4 4 0 0 0 6 0l-3-6zM5 7h14"/></svg>
+          </div>
+          <div class="settings-row-text">
+            <div class="settings-row-label">Cups to Grams</div>
+            <div class="settings-row-sub">Ingredient weight chart</div>
+          </div>
+          <svg class="settings-row-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+
         <button class="settings-row" id="settings-row-about" style="margin-bottom: 0;">
           <div class="settings-row-icon" style="background: var(--plum);">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
@@ -1482,6 +1555,13 @@
         <p class="help" style="margin-top: 8px;">Export gives you a JSON backup file. Import merges into your current data. Use this to back up to iCloud Drive or migrate between devices without sync.</p>
 
         <button class="btn btn-block btn-ghost" id="delete-all-data-btn" style="color: var(--warn); margin-top: 16px;">Delete All Data</button>
+      </div>
+
+      <!-- PANEL: Cups to Grams -->
+      <div id="settings-panel-conversions" style="display: none;">
+        <input id="cv-search" type="text" placeholder="Search ingredients" autocomplete="off" autocapitalize="none" enterkeyhint="search" style="margin-bottom: 12px;">
+        <div id="cv-list"></div>
+        <p class="help" style="margin-top: 14px;">Weights are based on King Arthur Baking&rsquo;s published Ingredient Weight Chart. Each ingredient lists one measure from that chart and the other columns are worked out from it, so they can be a gram or two off. Brands and how you scoop vary. For the best results, weigh.</p>
       </div>
 
       <!-- PANEL: About -->
@@ -2535,8 +2615,17 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.24.3';
+  const APP_VERSION = '1.26.0';
   const CHANGELOG = [
+    { version: '1.26.0', date: '2026-12-10', notes: [
+      'Today screen: when nothing is baking, a Quick Tools shelf fills the space with shortcuts to Cups to Grams, a Dough Temp calculator (what water temperature to use), a Starter Feed calculator (grams of starter, flour and water for a ratio), and your Grocery List with how many items are left.',
+    ]},
+    { version: '1.25.0', date: '2026-12-10', notes: [
+      'Works offline: Crumb now saves a copy of itself on your phone so it opens without signal. (Open it twice while online after updating.)',
+      'Search recipes by ingredient, source, or notes, not just by name.',
+      'Grocery list: add a recipe\'s ingredients from the recipe screen (scaled to your batch size) or select several recipes and tap Groceries. Matching ingredients are totaled, you can check items off, add your own, and share the list. Saved on this device only.',
+      'Cups to Grams chart in Settings, searchable, with a shortcut from any recipe.',
+    ]},
     { version: '1.24.3', date: '2026-11-30', notes: [
       'All text buttons (and the tab bar labels) now use the same serif typeface as the headings, so buttons and titles match everywhere.',
     ]},
@@ -3430,6 +3519,7 @@
       count === 1 ? '1 selected' : `${count} selected`;
     // Disable Move/Delete when nothing is selected
     document.getElementById('bulk-move-btn').disabled = count === 0;
+    const _bg = document.getElementById('bulk-grocery-btn'); if (_bg) _bg.disabled = count === 0;
     document.getElementById('bulk-delete-btn').disabled = count === 0;
   }
 
@@ -3472,6 +3562,10 @@
         if ((r.name || '').toLowerCase().includes(searchText)) return true;
         const cat = state.categories.find(c => c.id === r.categoryId);
         if (cat && cat.name.toLowerCase().includes(searchText)) return true;
+        // v1.25.0: also match ingredients, source, and notes
+        if (Array.isArray(r.ingredients) && r.ingredients.some(i => i && (i.name || '').toLowerCase().includes(searchText))) return true;
+        if ((r.source || '').toLowerCase().includes(searchText)) return true;
+        if ((r.notes || '').toLowerCase().includes(searchText)) return true;
         return false;
       });
     }
@@ -4375,6 +4469,10 @@
           return `
             <div class="ing-list">${rows}</div>
             ${bakersPct.size > 0 ? `<p class="help" style="margin-top: -4px;">Baker's percentage \u2014 each ingredient as a share of total flour weight.</p>` : ''}
+            <div class="ing-tools">
+              <button class="btn btn-sm" data-grocery-add="${escapeAttr(recipe.id)}">Add to grocery list</button>
+              <button class="btn btn-ghost btn-sm" data-open-conversions>Cups \u2192 grams</button>
+            </div>
           `;
         })()}
         ${state.scaleFactor !== 1 ? `<p class="help" style="margin-top: -4px; margin-bottom: 12px;">Scaled ${state.scaleFactor}× from original. Stage durations stay the same — fermentation doesn't care about batch size.</p>` : ''}
@@ -7339,6 +7437,21 @@ Here is the recipe:
           <button class="btn btn-primary" data-today-start-bake style="margin-top: ${daysSinceLine ? '0' : '10px'};">Pick Your Next Bake</button>
         </div>
       `);
+      // v1.26.0: Quick Tools shelf, shown only while nothing is baking. The grocery
+      // tile's subtitle reads the live count from the grocery script (loaded later).
+      const _gc = (typeof window.crumbGroceryOpenCount === 'function') ? window.crumbGroceryOpenCount() : 0;
+      const _ic = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+      sections.push(`
+        <div>
+          <div class="qt-head">Quick Tools</div>
+          <div class="qt-grid">
+            <button class="qt-tile" data-qt="conversions"><span class="qt-ic" style="background: var(--crust);">${_ic('<path d="M12 3v18M5 7l-3 6a4 4 0 0 0 6 0L5 7zM19 7l-3 6a4 4 0 0 0 6 0l-3-6zM5 7h14"/>')}</span><span class="qt-label">Cups to Grams</span><span class="qt-sub">Ingredient weights</span></button>
+            <button class="qt-tile" data-qt="doughtemp"><span class="qt-ic" style="background: var(--warn);">${_ic('<path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/>')}</span><span class="qt-label">Dough Temp</span><span class="qt-sub">Water temperature</span></button>
+            <button class="qt-tile" data-qt="feed"><span class="qt-ic" style="background: var(--leaven);">${_ic('<path d="M9 3h6M10 3v5l-5 9a3 3 0 0 0 2.6 4.5h8.8A3 3 0 0 0 19 17l-5-9V3"/><path d="M7.5 14h9"/>')}</span><span class="qt-label">Starter Feed</span><span class="qt-sub">Flour and water amounts</span></button>
+            <button class="qt-tile" data-qt="grocery"><span class="qt-ic" style="background: var(--plum);">${_ic('<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1.6 1.6 0 0 0 1.6 1.3h8.6a1.6 1.6 0 0 0 1.6-1.2L21 8H6"/>')}</span><span class="qt-label">Grocery List</span><span class="qt-sub" data-qt-sub="grocery">${_gc > 0 ? `${_gc} to buy` : 'Nothing on it'}</span></button>
+          </div>
+        </div>
+      `);
     } else if (bakes.length === 1) {
       const b = bakes[0];
       const recipe = state.recipes.find(r => r.id === b.recipeId);
@@ -9689,6 +9802,7 @@ Here is the recipe:
     sync: 'Cloud Sync',
     data: 'Data',
     about: 'About',
+    conversions: 'Cups to Grams',
   };
   function showSettingsPanel(panelId) {
     for (const id of Object.keys(SETTINGS_PANEL_TITLES)) {
@@ -11259,6 +11373,662 @@ Here is the recipe:
       startSyncListener();
     }
   });
+</script>
+<script>
+/* ============================================================================
+   CRUMB EXTRAS (v1.25.0): Grocery list and the Cups-to-Grams chart.
+   Self-contained and defensive. The grocery list is stored on this device only
+   (localStorage key "crumb-grocery-v1") and does not touch recipes, bakes, or sync.
+   ============================================================================ */
+(function crumbExtras() {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s);
+  const esc = (s) => escapeHtml(s);
+
+  /* ------------------------------------------------------------------------
+     GROCERY LIST
+     ------------------------------------------------------------------------ */
+  const G_KEY = 'crumb-grocery-v1';
+  let grocery = { items: [], view: 'combined' };
+
+  function gLoad() {
+    try {
+      const raw = localStorage.getItem(G_KEY);
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (p && Array.isArray(p.items)) {
+        grocery = { items: p.items.filter(i => i && i.id && i.name), view: p.view === 'recipe' ? 'recipe' : 'combined' };
+      }
+    } catch (e) { /* start with an empty list */ }
+  }
+  function gSave() {
+    try { localStorage.setItem(G_KEY, JSON.stringify(grocery)); } catch (e) { /* storage blocked: list lives in memory only */ }
+    updateBadge();
+  }
+
+  // Break a quantity string into something we can add up.
+  //  "450g" / "1 kg" / "8 oz"  -> grams (kind 'g')
+  //  "2 tsp" / "3 cloves"      -> number + unit text (kind 'u')  (only combined with the SAME unit)
+  //  anything else             -> kept as written (kind 'raw')
+  function parseQ(qty) {
+    const q = (qty || '').trim();
+    if (!q) return { kind: 'none' };
+    const w = parseWeight(q);
+    if (w && !w.prefix.trim() && !w.suffix.trim()) return { kind: 'g', value: w.value };
+    const m = q.match(/^(\d+\s+\d+\/\d+|\d+\/\d+|\d+[¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|[¼½¾⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞]|\d+(?:\.\d+)?)\s*(.*)$/);
+    if (m) {
+      const n = parseNumberToken(m[1]);
+      if (n !== null) return { kind: 'u', value: n, unit: (m[2] || '').trim() };
+    }
+    return { kind: 'raw', raw: q };
+  }
+
+  // Merge identical ingredients across recipes (same name AND same kind of unit).
+  function combinedEntries() {
+    const map = new Map();
+    for (const it of grocery.items) {
+      const nameKey = (it.name || '').trim().toLowerCase();
+      const p = parseQ(it.qty);
+      let key;
+      if (p.kind === 'g') key = nameKey + '|g';
+      else if (p.kind === 'u') key = nameKey + '|u|' + p.unit.toLowerCase();
+      else if (p.kind === 'none') key = nameKey + '|none';
+      else key = nameKey + '|raw|' + p.raw.toLowerCase();
+      let e = map.get(key);
+      if (!e) {
+        e = { key, name: it.name, kind: p.kind, unit: p.unit || '', total: 0, raw: it.qty || '', ids: [], recipes: [], checked: true };
+        map.set(key, e);
+      }
+      if (p.kind === 'g' || p.kind === 'u') e.total += p.value;
+      e.ids.push(it.id);
+      if (it.recipeName && !e.recipes.includes(it.recipeName)) e.recipes.push(it.recipeName);
+      if (!it.checked) e.checked = false;
+    }
+    return [...map.values()];
+  }
+  function entryQty(e) {
+    if (e.kind === 'g') return (e.total >= 10 ? Math.round(e.total) : Math.round(e.total * 10) / 10) + ' g';
+    if (e.kind === 'u') return (formatNumberForRecipe(e.total, false) + ' ' + e.unit).trim();
+    return e.raw || '';
+  }
+
+  function openCount() { return combinedEntries().filter(e => !e.checked).length; }
+  function updateBadge() {
+    const b = document.getElementById('grocery-badge');
+    if (!b) return;
+    const n = openCount();
+    b.textContent = n > 99 ? '99+' : String(n);
+    b.style.display = n > 0 ? '' : 'none';
+    document.querySelectorAll('[data-qt-sub="grocery"]').forEach(el => { el.textContent = n > 0 ? `${n} to buy` : 'Nothing on it'; });
+  }
+
+  async function addRecipesToList(entries) {
+    let added = 0;
+    for (const { recipe, factor } of entries) {
+      if (!recipe) continue;
+      if (grocery.items.some(i => i.recipeId === recipe.id)) {
+        const choice = await showConfirm({
+          title: `"${recipe.name}" is already on your list`,
+          message: 'Replace its ingredients with a fresh set, or add them again?',
+          buttons: [
+            { label: 'Replace', style: 'primary', value: 'replace' },
+            { label: 'Add again', style: 'default', value: 'add' },
+            { label: 'Cancel', style: 'ghost', value: 'cancel' },
+          ],
+        });
+        if (choice !== 'replace' && choice !== 'add') continue;
+        if (choice === 'replace') grocery.items = grocery.items.filter(i => i.recipeId !== recipe.id);
+      }
+      const f = factor || 1;
+      const label = recipe.name + (f !== 1 ? ` ×${f}` : '');
+      for (const ing of (recipe.ingredients || [])) {
+        if (!ing || !(ing.name || '').trim()) continue;
+        grocery.items.push({
+          id: uid(), name: ing.name.trim(), qty: scaleQuantity(ing.qty || '', f),
+          recipeId: recipe.id, recipeName: label, checked: false, custom: false,
+        });
+        added++;
+      }
+    }
+    gSave();
+    return added;
+  }
+
+  /* ---- the sheet ---- */
+  function ensureGroceryModal() {
+    let m = document.getElementById('modal-grocery');
+    if (m) return m;
+    m = document.createElement('div');
+    m.className = 'modal-backdrop';
+    m.id = 'modal-grocery';
+    m.innerHTML = `
+      <div class="modal" role="dialog" aria-label="Grocery list">
+        <div class="modal-header">
+          <div class="modal-title">Grocery List</div>
+          <button class="modal-close" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="g-add">
+            <input id="grocery-new" type="text" placeholder="Add an item" enterkeyhint="done" autocomplete="off" autocapitalize="sentences">
+            <button class="btn btn-primary btn-sm" id="grocery-add-btn">Add</button>
+          </div>
+          <div class="g-seg" id="grocery-seg">
+            <button class="mode-tab" data-gview="combined">Combined</button>
+            <button class="mode-tab" data-gview="recipe">By recipe</button>
+          </div>
+          <div id="grocery-list"></div>
+          <div class="g-actions" id="grocery-actions">
+            <button class="btn btn-block" id="grocery-share">Share list</button>
+            <div class="g-actions-row">
+              <button class="btn btn-ghost btn-sm" id="grocery-clear-checked">Clear checked</button>
+              <button class="btn btn-ghost btn-sm" id="grocery-clear-all" style="color: var(--warn);">Clear all</button>
+            </div>
+            <p class="help" style="text-align:center;">Saved on this iPhone only.</p>
+          </div>
+        </div>
+      </div>`;
+    document.body.appendChild(m);
+
+    const close = () => hideModal('modal-grocery');
+    $('[data-close]', m).addEventListener('click', close);
+    m.addEventListener('click', (e) => { if (e.target === m) close(); });
+
+    const input = $('#grocery-new', m);
+    const addCustom = () => {
+      const text = input.value.trim();
+      if (!text) return;
+      grocery.items.push({ id: uid(), name: text, qty: '', recipeId: null, recipeName: '', checked: false, custom: true });
+      input.value = '';
+      gSave(); renderGrocery();
+      try { haptic('light'); } catch (e) {}
+    };
+    $('#grocery-add-btn', m).addEventListener('click', addCustom);
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addCustom(); } });
+
+    m.querySelectorAll('[data-gview]').forEach(b => b.addEventListener('click', () => {
+      grocery.view = b.dataset.gview; gSave(); renderGrocery();
+    }));
+
+    // Row taps (delegated so re-rendering is free)
+    $('#grocery-list', m).addEventListener('click', (e) => {
+      const del = e.target.closest('[data-gdel]');
+      const row = e.target.closest('[data-gids]');
+      if (!row) return;
+      const ids = row.dataset.gids.split(',');
+      if (del) {
+        grocery.items = grocery.items.filter(i => !ids.includes(i.id));
+        gSave(); renderGrocery();
+        try { haptic('light'); } catch (e2) {}
+        return;
+      }
+      const makeChecked = !(row.dataset.checked === '1');
+      grocery.items.forEach(i => { if (ids.includes(i.id)) i.checked = makeChecked; });
+      gSave(); renderGrocery();
+      try { haptic('light'); } catch (e2) {}
+    });
+
+    $('#grocery-clear-checked', m).addEventListener('click', () => {
+      const n = grocery.items.filter(i => i.checked).length;
+      if (!n) { toast('Nothing checked yet'); return; }
+      grocery.items = grocery.items.filter(i => !i.checked);
+      gSave(); renderGrocery(); toast('Cleared checked items');
+    });
+    $('#grocery-clear-all', m).addEventListener('click', async () => {
+      if (!grocery.items.length) return;
+      const c = await showConfirm({
+        title: 'Clear the whole list?',
+        message: 'This removes every item, checked or not.',
+        buttons: [{ label: 'Clear all', style: 'danger', value: 'yes' }, { label: 'Cancel', style: 'ghost', value: 'no' }],
+      });
+      if (c !== 'yes') return;
+      grocery.items = [];
+      gSave(); renderGrocery();
+    });
+    $('#grocery-share', m).addEventListener('click', shareList);
+    return m;
+  }
+
+  function rowHtml(ids, checked, name, qty, sub) {
+    return `
+      <div class="g-row${checked ? ' done' : ''}" data-gids="${esc(ids.join(','))}" data-checked="${checked ? '1' : '0'}">
+        <span class="g-check" aria-hidden="true">${checked ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>' : ''}</span>
+        <span class="g-text">
+          <span class="g-name">${esc(name)}</span>
+          ${sub ? `<span class="g-sub">${esc(sub)}</span>` : ''}
+        </span>
+        ${qty ? `<span class="g-qty">${esc(qty)}</span>` : ''}
+        <button class="g-del" data-gdel aria-label="Remove ${esc(name)}">✕</button>
+      </div>`;
+  }
+
+  function renderGrocery() {
+    const m = document.getElementById('modal-grocery');
+    if (!m) return;
+    m.querySelectorAll('[data-gview]').forEach(b => b.classList.toggle('active', b.dataset.gview === grocery.view));
+    const list = $('#grocery-list', m);
+    const actions = $('#grocery-actions', m);
+    if (!grocery.items.length) {
+      list.innerHTML = `<div class="empty" style="padding: 28px 12px 12px;"><div class="title">Nothing on the list</div><div class="body">Open a recipe and tap “Add to grocery list”, or type an item above.</div></div>`;
+      actions.style.display = 'none';
+      return;
+    }
+    actions.style.display = '';
+    let html = '';
+    if (grocery.view === 'combined') {
+      const entries = combinedEntries();
+      const open = entries.filter(e => !e.checked);
+      const done = entries.filter(e => e.checked);
+      const mk = (e) => rowHtml(e.ids, e.checked, e.name, entryQty(e), e.recipes.join(', '));
+      if (open.length) html += `<div class="g-group">${open.map(mk).join('')}</div>`;
+      if (done.length) html += `<div class="g-head">In the cart · ${done.length}</div><div class="g-group">${done.map(mk).join('')}</div>`;
+    } else {
+      const groups = new Map();
+      for (const it of grocery.items) {
+        const k = it.recipeName || 'Other items';
+        if (!groups.has(k)) groups.set(k, []);
+        groups.get(k).push(it);
+      }
+      for (const [name, items] of groups) {
+        html += `<div class="g-head">${esc(name)}</div><div class="g-group">${items.map(i => rowHtml([i.id], i.checked, i.name, i.qty, '')).join('')}</div>`;
+      }
+    }
+    list.innerHTML = html;
+  }
+
+  async function shareList() {
+    const open = combinedEntries().filter(e => !e.checked);
+    if (!open.length) { toast('Nothing left to share'); return; }
+    const text = 'Grocery list\n' + open.map(e => `☐ ${[entryQty(e), e.name].filter(Boolean).join(' ')}`).join('\n');
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Grocery list', text }); return; }
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+    try { await navigator.clipboard.writeText(text); toast('List copied'); }
+    catch (e) { toast('Could not share the list'); }
+  }
+
+  function openGrocery() {
+    ensureGroceryModal();
+    renderGrocery();
+    showModal('modal-grocery');
+  }
+
+  /* ---- entry points ---- */
+  document.addEventListener('click', async (e) => {
+    const btn = e.target.closest('[data-grocery-add]');
+    if (btn) {
+      const recipe = state.recipes.find(r => r.id === btn.dataset.groceryAdd);
+      if (!recipe) return;
+      const n = await addRecipesToList([{ recipe, factor: state.scaleFactor || 1 }]);
+      if (n > 0) {
+        try { haptic('success'); } catch (e2) {}
+        toast(`Added ${n} ingredient${n === 1 ? '' : 's'} to the list`);
+      }
+      return;
+    }
+    const qt = e.target.closest('[data-qt]');
+    if (qt) {
+      const k = qt.dataset.qt;
+      if (k === 'grocery') openGrocery();
+      else if (k === 'doughtemp') openTool('doughtemp');
+      else if (k === 'feed') openTool('feed');
+      else if (k === 'conversions') {
+        const gear = document.getElementById('btn-open-settings');
+        if (gear) gear.click();
+        renderConversions();
+        showSettingsPanel('conversions');
+      }
+      return;
+    }
+    if (e.target.closest('[data-open-conversions]')) {
+      const gear = document.getElementById('btn-open-settings');
+      if (gear) gear.click();
+      renderConversions();
+      showSettingsPanel('conversions');
+      return;
+    }
+    if (e.target.closest('#btn-open-grocery')) { openGrocery(); return; }
+    const bulk = e.target.closest('#bulk-grocery-btn');
+    if (bulk) {
+      const ids = [...bulkSelectedIds];
+      if (!ids.length) { toast('Select recipes first'); return; }
+      const recipes = ids.map(id => state.recipes.find(r => r.id === id)).filter(Boolean);
+      const n = await addRecipesToList(recipes.map(recipe => ({ recipe, factor: 1 })));
+      if (n > 0) {
+        try { haptic('success'); } catch (e2) {}
+        toast(`Added ${n} ingredient${n === 1 ? '' : 's'} to the list`);
+        const cancel = document.getElementById('bulk-cancel-btn');
+        if (cancel) cancel.click();
+      }
+    }
+  });
+
+  /* ------------------------------------------------------------------------
+     CUPS-TO-GRAMS CHART
+     Weights come from King Arthur Baking's published Ingredient Weight Chart. Each row
+     is one listed measure; the other measures are worked out proportionally from it
+     (1 cup = 16 tbsp = 48 tsp), so a few of them (for example butter by the cup)
+     can differ from the printed chart by a gram or two.
+     ------------------------------------------------------------------------ */
+  const T = { cup: 48, tbsp: 3, tsp: 1 };   // teaspoons per unit
+  const C = (group, name, unit, qty, grams, note) => ({ group, name, unit, qty, grams, note: note || '' });
+  const CHART = [
+    // Flours & grains
+    C('Flours & grains', 'All-purpose flour', 'cup', 1, 120),
+    C('Flours & grains', 'Bread flour', 'cup', 1, 120),
+    C('Flours & grains', 'Whole wheat flour', 'cup', 1, 113),
+    C('Flours & grains', 'Whole wheat pastry / graham flour', 'cup', 1, 96),
+    C('Flours & grains', 'Pastry flour', 'cup', 1, 106),
+    C('Flours & grains', 'Cake flour (unbleached)', 'cup', 1, 120),
+    C('Flours & grains', 'Self-rising flour', 'cup', 1, 113),
+    C('Flours & grains', 'High-gluten flour', 'cup', 1, 120),
+    C('Flours & grains', '‘00’ pizza flour', 'cup', 1, 116),
+    C('Flours & grains', 'Durum flour', 'cup', 1, 124),
+    C('Flours & grains', 'Semolina flour', 'cup', 1, 163),
+    C('Flours & grains', 'Rye flour (medium)', 'cup', 1, 106),
+    C('Flours & grains', 'Rye flour (white)', 'cup', 1, 106),
+    C('Flours & grains', 'Pumpernickel (whole rye) flour', 'cup', 1, 106),
+    C('Flours & grains', 'Spelt flour', 'cup', 1, 99),
+    C('Flours & grains', 'Buckwheat flour', 'cup', 1, 120),
+    C('Flours & grains', 'Oat flour', 'cup', 1, 92),
+    C('Flours & grains', 'Almond flour', 'cup', 1, 96),
+    C('Flours & grains', 'Barley flour', 'cup', 1, 85),
+    C('Flours & grains', 'Rice flour (white)', 'cup', 1, 142),
+    C('Flours & grains', 'Brown rice flour', 'cup', 1, 128),
+    C('Flours & grains', 'Cornmeal (whole)', 'cup', 1, 138),
+    C('Flours & grains', 'Cornmeal (yellow)', 'cup', 1, 156),
+    C('Flours & grains', 'Polenta (coarse cornmeal)', 'cup', 1, 163),
+    C('Flours & grains', 'Cornstarch', 'cup', 0.25, 28),
+    C('Flours & grains', 'Potato starch', 'cup', 1, 152),
+    C('Flours & grains', 'Potato flour', 'cup', 0.25, 46),
+    C('Flours & grains', 'Tapioca starch / flour', 'cup', 1, 113),
+    C('Flours & grains', 'Vital wheat gluten', 'tbsp', 2, 18),
+    C('Flours & grains', 'Wheat germ', 'cup', 0.25, 28),
+    C('Flours & grains', 'Wheat bran', 'cup', 0.5, 32),
+    C('Flours & grains', 'Rolled oats (King Arthur)', 'cup', 1, 113),
+    C('Flours & grains', 'Oats (old-fashioned / quick)', 'cup', 1, 89),
+    C('Flours & grains', 'Rye flakes', 'cup', 1, 124),
+    C('Flours & grains', 'Cracked wheat', 'cup', 1, 149),
+    C('Flours & grains', 'Non-diastatic malt powder', 'tbsp', 2, 18),
+    C('Flours & grains', 'Dry milk (nonfat powder)', 'cup', 0.25, 28),
+    C('Flours & grains', 'Dried potato flakes', 'cup', 0.5, 43),
+    C('Flours & grains', 'Breadcrumbs (dried)', 'cup', 0.25, 28),
+    C('Flours & grains', 'Panko breadcrumbs', 'cup', 1, 50),
+
+    // Sweeteners
+    C('Sweeteners', 'Sugar (granulated)', 'cup', 1, 198),
+    C('Sweeteners', 'Brown sugar (packed)', 'cup', 1, 213),
+    C('Sweeteners', 'Confectioners’ sugar (unsifted)', 'cup', 1, 113),
+    C('Sweeteners', 'Superfine sugar', 'cup', 1, 190),
+    C('Sweeteners', 'Turbinado sugar', 'cup', 1, 180),
+    C('Sweeteners', 'Demerara sugar', 'cup', 1, 220),
+    C('Sweeteners', 'Honey', 'tbsp', 1, 21),
+    C('Sweeteners', 'Maple syrup', 'cup', 0.5, 156),
+    C('Sweeteners', 'Molasses', 'cup', 0.25, 85),
+    C('Sweeteners', 'Corn syrup', 'cup', 1, 312),
+    C('Sweeteners', 'Barley malt syrup', 'tbsp', 2, 42),
+
+    // Liquids & dairy
+    C('Liquids & dairy', 'Water', 'cup', 1, 227),
+    C('Liquids & dairy', 'Milk', 'cup', 1, 227),
+    C('Liquids & dairy', 'Buttermilk', 'cup', 1, 227),
+    C('Liquids & dairy', 'Heavy cream / half & half', 'cup', 1, 227),
+    C('Liquids & dairy', 'Yogurt', 'cup', 1, 227),
+    C('Liquids & dairy', 'Sour cream', 'cup', 1, 227),
+    C('Liquids & dairy', 'Cream cheese', 'cup', 1, 227),
+    C('Liquids & dairy', 'Ricotta', 'cup', 1, 227),
+    C('Liquids & dairy', 'Sourdough starter (100% hydration)', 'cup', 1, 227, 'King Arthur lists 227–241 g per cup'),
+    C('Liquids & dairy', 'Cheddar, grated', 'cup', 1, 113),
+    C('Liquids & dairy', 'Parmesan, grated', 'cup', 0.5, 50),
+    C('Liquids & dairy', 'Applesauce', 'cup', 1, 255),
+    C('Liquids & dairy', 'Bananas, mashed', 'cup', 1, 227),
+    C('Liquids & dairy', 'Pumpkin purée', 'cup', 1, 227),
+    C('Liquids & dairy', 'Mashed potatoes', 'cup', 1, 213),
+
+    // Fats
+    C('Fats', 'Butter', 'cup', 0.5, 113),
+    C('Fats', 'Vegetable oil', 'cup', 1, 198),
+    C('Fats', 'Olive oil', 'cup', 0.25, 50),
+    C('Fats', 'Coconut oil', 'cup', 0.5, 113),
+    C('Fats', 'Lard', 'cup', 0.5, 113),
+    C('Fats', 'Vegetable shortening', 'cup', 0.25, 46),
+    C('Fats', 'Mayonnaise', 'cup', 0.5, 113),
+    C('Fats', 'Peanut butter', 'cup', 0.5, 135),
+    C('Fats', 'Tahini', 'cup', 0.5, 128),
+
+    // Salt, leaveners & flavor
+    C('Salt, yeast & flavor', 'Salt (table)', 'tbsp', 1, 18),
+    C('Salt, yeast & flavor', 'Salt (kosher, Diamond Crystal)', 'tbsp', 1, 8),
+    C('Salt, yeast & flavor', 'Salt (kosher, Morton)', 'tbsp', 1, 16),
+    C('Salt, yeast & flavor', 'Instant yeast', 'tbsp', 1, 9),
+    C('Salt, yeast & flavor', 'Baking powder', 'tsp', 1, 4),
+    C('Salt, yeast & flavor', 'Baking soda', 'tsp', 0.5, 3),
+    C('Salt, yeast & flavor', 'Cocoa (unsweetened)', 'cup', 0.5, 42),
+    C('Salt, yeast & flavor', 'Espresso powder', 'tbsp', 1, 7),
+    C('Salt, yeast & flavor', 'Vanilla extract', 'tbsp', 1, 14),
+    C('Salt, yeast & flavor', 'Lemon juice', 'tbsp', 1, 14),
+    C('Salt, yeast & flavor', 'Garlic, minced', 'tbsp', 2, 28),
+
+    // Nuts, seeds & mix-ins
+    C('Nuts, seeds & mix-ins', 'Walnuts (chopped)', 'cup', 1, 113),
+    C('Nuts, seeds & mix-ins', 'Pecans (whole)', 'cup', 1, 105),
+    C('Nuts, seeds & mix-ins', 'Almonds (whole)', 'cup', 1, 142),
+    C('Nuts, seeds & mix-ins', 'Almonds (sliced)', 'cup', 0.5, 43),
+    C('Nuts, seeds & mix-ins', 'Hazelnuts (whole)', 'cup', 1, 142),
+    C('Nuts, seeds & mix-ins', 'Pine nuts', 'cup', 0.5, 71),
+    C('Nuts, seeds & mix-ins', 'Sesame seeds', 'cup', 0.5, 71),
+    C('Nuts, seeds & mix-ins', 'Sunflower seeds', 'cup', 0.25, 35),
+    C('Nuts, seeds & mix-ins', 'Pumpkin seeds', 'cup', 0.25, 40),
+    C('Nuts, seeds & mix-ins', 'Flaxseed', 'cup', 0.25, 35),
+    C('Nuts, seeds & mix-ins', 'Chia seeds', 'cup', 0.25, 37),
+    C('Nuts, seeds & mix-ins', 'Poppy seeds', 'tbsp', 2, 18),
+    C('Nuts, seeds & mix-ins', 'Caraway seeds', 'tbsp', 2, 18),
+    C('Nuts, seeds & mix-ins', 'Raisins (loose)', 'cup', 1, 149),
+    C('Nuts, seeds & mix-ins', 'Currants', 'cup', 1, 142),
+    C('Nuts, seeds & mix-ins', 'Dried cranberries', 'cup', 0.5, 57),
+    C('Nuts, seeds & mix-ins', 'Dried cherries', 'cup', 0.5, 71),
+    C('Nuts, seeds & mix-ins', 'Dates (chopped)', 'cup', 1, 149),
+    C('Nuts, seeds & mix-ins', 'Figs (dried, chopped)', 'cup', 1, 149),
+    C('Nuts, seeds & mix-ins', 'Chocolate chips', 'cup', 1, 170),
+    C('Nuts, seeds & mix-ins', 'Coconut (sweetened, shredded)', 'cup', 1, 85),
+    C('Nuts, seeds & mix-ins', 'Olives (sliced)', 'cup', 1, 142),
+    C('Nuts, seeds & mix-ins', 'Onions (diced)', 'cup', 1, 142),
+    C('Nuts, seeds & mix-ins', 'Sun-dried tomatoes (dry pack)', 'cup', 1, 170),
+  ];
+  const EACH = [
+    ['Eggs', 'Egg, large (whole)', '50 g'],
+    ['Eggs', 'Egg yolk, large', '14 g'],
+    ['Eggs', 'Egg white, large', '30–35 g'],
+  ];
+  const GROUP_ORDER = ['Flours & grains', 'Sweeteners', 'Liquids & dairy', 'Fats', 'Salt, yeast & flavor', 'Nuts, seeds & mix-ins', 'Eggs'];
+
+  function gFmt(g) {
+    if (g >= 100) return String(Math.round(g));
+    if (g >= 10) return (Math.round(g * 2) / 2).toString().replace(/\.0$/, '');
+    return (Math.round(g * 10) / 10).toString();
+  }
+  function cellsFor(row) {
+    const perTsp = row.grams / (row.qty * T[row.unit]);
+    // "Small" things (leaveners, spices, extracts) are never measured by the cup, so skip those columns.
+    const small = perTsp * 48 > 400 || row.unit === 'tsp' || (row.unit === 'tbsp' && row.qty * 3 <= 12 && perTsp < 4.5 && row.grams < 30);
+    return [
+      small ? null : perTsp * 48,
+      small ? null : perTsp * 24,
+      small ? null : perTsp * 12,
+      perTsp * 3,
+      perTsp,
+    ];
+  }
+
+  function chartHtml(query) {
+    const q = (query || '').trim().toLowerCase();
+    let out = '';
+    for (const g of GROUP_ORDER) {
+      if (g === 'Eggs') {
+        const rows = EACH.filter(r => !q || r[1].toLowerCase().includes(q) || g.toLowerCase().includes(q));
+        if (rows.length) {
+          out += `<div class="cv-head">${g}</div><div class="cv-group">${rows.map(r => `
+            <div class="cv-row"><div class="cv-name">${esc(r[1])}</div><div class="cv-each">${esc(r[2])}</div></div>`).join('')}</div>`;
+        }
+        continue;
+      }
+      const rows = CHART.filter(r => r.group === g && (!q || r.name.toLowerCase().includes(q)));
+      if (!rows.length) continue;
+      out += `<div class="cv-head">${esc(g)}</div><div class="cv-group">${rows.map(r => {
+        const cells = cellsFor(r);
+        const labels = ['1 cup', '½ cup', '¼ cup', '1 tbsp', '1 tsp'];
+        return `<div class="cv-row">
+          <div class="cv-name">${esc(r.name)}${r.note ? `<span class="cv-note">${esc(r.note)}</span>` : ''}</div>
+          <div class="cv-cells">${cells.map((v, i) => `
+            <div class="cv-cell${v == null ? ' off' : ''}"><b>${v == null ? '—' : gFmt(v)}</b><span>${labels[i]}</span></div>`).join('')}
+          </div></div>`;
+      }).join('')}</div>`;
+    }
+    if (!out) out = `<div class="empty" style="padding: 24px 12px;"><div class="title">No matches</div><div class="body">Try a shorter word, like “flour” or “sugar”.</div></div>`;
+    return out;
+  }
+
+  function renderConversions() {
+    const panel = document.getElementById('settings-panel-conversions');
+    if (!panel) return;
+    const input = document.getElementById('cv-search');
+    const list = document.getElementById('cv-list');
+    if (list) list.innerHTML = chartHtml(input ? input.value : '');
+  }
+  const cvSearch = document.getElementById('cv-search');
+  if (cvSearch) cvSearch.addEventListener('input', renderConversions);
+  const cvRow = document.getElementById('settings-row-conversions');
+  if (cvRow) cvRow.addEventListener('click', () => { renderConversions(); showSettingsPanel('conversions'); });
+
+
+  /* ------------------------------------------------------------------------
+     QUICK TOOLS: dough temperature and starter feed calculators (v1.26.0)
+     ------------------------------------------------------------------------ */
+  const TOOLS_KEY = 'crumb-tools-v1';
+  let toolVals = { desired: '76', room: '', flour: '', starter: '', friction: '0', total: '200', ratio: '2' };
+  try { Object.assign(toolVals, JSON.parse(localStorage.getItem(TOOLS_KEY) || '{}')); } catch (e) {}
+  function saveTools() { try { localStorage.setItem(TOOLS_KEY, JSON.stringify(toolVals)); } catch (e) {} }
+
+  const num = (v) => { const n = parseFloat(String(v).replace(',', '.')); return isFinite(n) ? n : null; };
+  const fmtG = (g) => (Math.abs(g - Math.round(g)) < 0.05 ? String(Math.round(g)) : (Math.round(g * 10) / 10).toString());
+
+  function ensureToolModal(id, title, bodyHtml) {
+    let m = document.getElementById(id);
+    if (m) return m;
+    m = document.createElement('div');
+    m.className = 'modal-backdrop';
+    m.id = id;
+    m.innerHTML = `
+      <div class="modal" role="dialog" aria-label="${esc(title)}">
+        <div class="modal-header">
+          <div class="modal-title">${esc(title)}</div>
+          <button class="modal-close" data-close aria-label="Close">✕</button>
+        </div>
+        <div class="modal-body">${bodyHtml}</div>
+      </div>`;
+    document.body.appendChild(m);
+    const close = () => hideModal(id);
+    m.querySelector('[data-close]').addEventListener('click', close);
+    m.addEventListener('click', (e) => { if (e.target === m) close(); });
+    return m;
+  }
+
+  function doughTempHtml() {
+    const f = (id, label, ph, hint) => `
+      <div class="field"><label for="${id}">${label}</label>
+        <input id="${id}" type="text" inputmode="decimal" placeholder="${ph}" autocomplete="off" value="${esc(toolVals[id.replace('dt-', '')] || '')}">
+        ${hint ? `<p class="help">${hint}</p>` : ''}</div>`;
+    return `
+      <p class="help" style="margin: 0 0 14px 4px;">Works out the water temperature that gets your dough to its target. All temperatures are in °F.</p>
+      <div class="tool-result" id="dt-result" style="margin-bottom: 18px;"></div>
+      ${f('dt-desired', 'Target dough temperature', '76', 'Most bread aims for 75–78°F.')}
+      ${f('dt-room', 'Room temperature', '72')}
+      ${f('dt-flour', 'Flour temperature', '70', 'Flour usually matches the room.')}
+      ${f('dt-starter', 'Starter temperature (optional)', 'Leave blank if none', 'Fill this in for sourdough or any preferment.')}
+      ${f('dt-friction', 'Friction from mixing', '0', 'Hand mixing is about 0. A stand mixer adds heat, often 15–25°F. Adjust after a few bakes.')}`;
+  }
+  function calcDoughTemp() {
+    const out = document.getElementById('dt-result');
+    if (!out) return;
+    ['desired', 'room', 'flour', 'starter', 'friction'].forEach(k => {
+      const el = document.getElementById('dt-' + k);
+      if (el) toolVals[k] = el.value;
+    });
+    saveTools();
+    const d = num(toolVals.desired), r = num(toolVals.room), fl = num(toolVals.flour);
+    const st = num(toolVals.starter), fr = num(toolVals.friction) || 0;
+    if (d == null || r == null || fl == null) { out.innerHTML = '<div class="tool-sub">Enter the target, room and flour temperatures.</div>'; return; }
+    const factors = st == null ? 3 : 4;
+    const water = d * factors - (r + fl + (st == null ? 0 : st) + fr);
+    let note = '';
+    if (water < 35) note = 'That is very cold. Use ice water, and expect the dough to run warm.';
+    else if (water > 100) note = 'Above 100°F can harm yeast and starter. Cool the flour or room first, or accept a warmer dough.';
+    out.innerHTML = `<div class="tool-sub">Use water at</div><div class="tool-big">${Math.round(water)}°F</div>${note ? `<div class="tool-sub">${note}</div>` : ''}`;
+  }
+
+  function feedHtml() {
+    const chips = [['1', '1:1:1'], ['2', '1:2:2'], ['3', '1:3:3'], ['5', '1:5:5'], ['10', '1:10:10']];
+    return `
+      <p class="help" style="margin: 0 0 14px 4px;">How much starter, flour and water to mix for a feeding, in grams. Ratios are starter : flour : water by weight.</p>
+      <div class="field"><label for="fd-total">Total amount you want</label>
+        <input id="fd-total" type="text" inputmode="decimal" placeholder="200" autocomplete="off" value="${esc(toolVals.total || '')}">
+        <p class="help">The weight of the whole jar after feeding.</p></div>
+      <div class="field"><label>Feeding ratio</label>
+        <div class="fd-chips" id="fd-chips">${chips.map(c => `<button type="button" class="cat-chip${toolVals.ratio === c[0] ? ' active' : ''}" data-ratio="${c[0]}">${c[1]}</button>`).join('')}</div></div>
+      <div class="tool-result" id="fd-result"></div>
+      <p class="help" style="text-align:center; margin-top: 10px;">Equal flour and water by weight makes a 100% hydration starter.</p>`;
+  }
+  function calcFeed() {
+    const out = document.getElementById('fd-result');
+    if (!out) return;
+    const t = document.getElementById('fd-total');
+    if (t) toolVals.total = t.value;
+    saveTools();
+    const total = num(toolVals.total), a = parseInt(toolVals.ratio, 10) || 2;
+    if (total == null || total <= 0) { out.innerHTML = '<div class="tool-sub">Enter how much you want in grams.</div>'; return; }
+    const parts = 1 + a + a;
+    const starter = total / parts, flour = starter * a, water = starter * a;
+    const row = (l, v) => `<div class="tool-row"><span>${l}</span><b>${fmtG(v)} g</b></div>`;
+    out.innerHTML = row('Starter', starter) + row('Flour', flour) + row('Water', water) +
+      (total / parts < 1 ? '<div class="tool-sub">That is a very small amount. Try a larger total.</div>' : '');
+  }
+
+  function openTool(kind) {
+    if (kind === 'doughtemp') {
+      const m = ensureToolModal('modal-tool-doughtemp', 'Dough Temp', doughTempHtml());
+      if (!m._wired) {
+        m._wired = true;
+        m.addEventListener('input', calcDoughTemp);
+      }
+      calcDoughTemp();
+      showModal('modal-tool-doughtemp');
+    } else if (kind === 'feed') {
+      const m = ensureToolModal('modal-tool-feed', 'Starter Feed', feedHtml());
+      if (!m._wired) {
+        m._wired = true;
+        m.addEventListener('input', calcFeed);
+        m.addEventListener('click', (e) => {
+          const c = e.target.closest('[data-ratio]');
+          if (!c) return;
+          toolVals.ratio = c.dataset.ratio;
+          m.querySelectorAll('[data-ratio]').forEach(b => b.classList.toggle('active', b === c));
+          calcFeed();
+          try { haptic('light'); } catch (e2) {}
+        });
+      }
+      calcFeed();
+      showModal('modal-tool-feed');
+    }
+  }
+
+  window.crumbGroceryOpenCount = openCount;
+
+  gLoad();
+  updateBadge();
+  // The Today screen may have drawn before this script loaded; redraw so the grocery tile shows its count.
+  try { if (typeof renderToday === 'function' && document.getElementById('view-today').classList.contains('active')) renderToday(); } catch (e) {}
+})();
 </script>
 <script>
 /* ============================================================================

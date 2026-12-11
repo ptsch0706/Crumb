@@ -1,20 +1,106 @@
 // Crumb Service Worker
 // =====================
-// Handles Web Push notifications (Phase 2) and message-driven notifications
-// from the page (Phase 1: immediate notifications when the PWA is backgrounded).
+// 1. Offline support (v1.1.0): saves a copy of the app so it opens without signal.
+// 2. Handles Web Push notifications (Phase 2) and message-driven notifications
+//    from the page (Phase 1: immediate notifications when the PWA is backgrounded).
 //
-// Lives at the origin root (`/service-worker.js`) so its scope covers all paths.
+// Lives next to index.html so its scope covers the whole app.
 
-const SW_VERSION = '1.0.0';
+const SW_VERSION = '1.1.0';
+const CACHE = 'crumb-shell-v1.1.0';
 
-// Install: activate immediately rather than waiting for tabs to close
+// Files saved at install time. Each is added on its own so one missing file
+// (for example an icon you never uploaded) can't stop the rest from being saved.
+const PRECACHE = ['./', 'index.html', 'manifest.json', 'icon.svg', 'icon.png', 'icon2.png'];
+
+// Third-party files that are safe to keep: fonts and the Firebase code libraries.
+// Everything else (Firestore data, the push server) always goes straight to the network.
+const CACHEABLE_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
+
+const INDEX_URL = () => new URL('index.html', self.registration.scope).href;
+
+// Install: save the app shell, then activate immediately
 self.addEventListener('install', (event) => {
-  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE).then((cache) =>
+      Promise.all(PRECACHE.map((path) => cache.add(path).catch(() => {})))
+    ).then(() => self.skipWaiting())
+  );
 });
 
-// Activate: claim all open clients so they use this worker right away
+// Activate: delete older caches, then claim all open clients
 self.addEventListener('activate', (event) => {
-  event.waitUntil(self.clients.claim());
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('crumb-shell-') && k !== CACHE).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+// Try the network first (so updates show up as soon as you're online), but give up after
+// 4 seconds and use the saved copy, which keeps the app quick on a weak connection.
+function networkFirst(request, cacheKey) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const useCache = () =>
+      caches.match(cacheKey, { ignoreSearch: true }).then((hit) => hit || null);
+    const timer = setTimeout(() => {
+      useCache().then((hit) => { if (hit && !settled) { settled = true; resolve(hit); } });
+    }, 4000);
+    fetch(request).then((res) => {
+      clearTimeout(timer);
+      if (res && res.ok) {
+        const copy = res.clone();
+        caches.open(CACHE).then((c) => c.put(cacheKey, copy)).catch(() => {});
+      }
+      if (!settled) { settled = true; resolve(res); }
+    }).catch(() => {
+      clearTimeout(timer);
+      useCache().then((hit) => {
+        if (settled) return;
+        settled = true;
+        resolve(hit || new Response('Crumb is offline and this page has not been saved yet.', { status: 503, headers: { 'Content-Type': 'text/plain' } }));
+      });
+    });
+  });
+}
+
+// Show the saved copy instantly and refresh it quietly in the background.
+function staleWhileRevalidate(request) {
+  return caches.open(CACHE).then((cache) =>
+    cache.match(request).then((hit) => {
+      const refresh = fetch(request).then((res) => {
+        if (res && (res.ok || res.type === 'opaque')) cache.put(request, res.clone()).catch(() => {});
+        return res;
+      }).catch(() => null);
+      return hit || refresh.then((res) => res || new Response('', { status: 504 }));
+    })
+  );
+}
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
+
+  if (url.origin === self.location.origin) {
+    // Never intercept the worker file itself
+    if (url.pathname.endsWith('/service-worker.js')) return;
+    // Opening the app (any ?query) is saved under one name, index.html
+    if (req.mode === 'navigate') {
+      event.respondWith(networkFirst(req, INDEX_URL()));
+      return;
+    }
+    event.respondWith(networkFirst(req, req.url));
+    return;
+  }
+
+  if (CACHEABLE_HOSTS.includes(url.hostname)) {
+    event.respondWith(staleWhileRevalidate(req));
+  }
+  // anything else: let the browser handle it normally
 });
 
 // Push event: fires when Apple Push Service delivers a notification to this device.
