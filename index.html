@@ -510,6 +510,12 @@
     border-top: 0.5px solid rgba(60, 60, 67, 0.22);
     padding: 7px 0 calc(var(--safe-bot) + 4px);
   }
+
+  /* ===== v1.30.3: keep the tab bar pinned =====
+     Own compositing layer so the bar is never repainted with the page, no rubber-band
+     chaining at the page edges, and a viewport height that ignores the iPhone address bar. */
+  html, body { overscroll-behavior: none; min-height: 100vh; min-height: 100dvh; }
+  nav.tabs { position: fixed; bottom: 0; top: auto; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; touch-action: manipulation; }
   nav.tabs button { font-size: 10px; font-weight: 500; letter-spacing: 0.01em; gap: 3px; color: #8e8e93; padding: 4px 1px; }
   nav.tabs button.active { color: var(--crust); }
   nav.tabs button svg { width: 24px; height: 24px; stroke-width: 1.7; }
@@ -2755,8 +2761,11 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.2';
+  const APP_VERSION = '1.30.3';
   const CHANGELOG = [
+    { version: '1.30.3', date: '2026-12-12', notes: [
+      'The bottom tab bar now stays put. Pulling past the top or bottom of a page no longer drags it along, and it is no longer shifted by the iPhone address bar.',
+    ]},
     { version: '1.30.2', date: '2026-12-12', notes: [
       'New bakes now get a random color, and never the same color as another bake that is already active or the one you started last.',
     ]},
@@ -12640,6 +12649,46 @@ Here is the recipe:
   } catch (e) {}
 
   /* (sections 3 and 4, sheet dragging and swipe-back, moved to the navFeel script below in v1.27.0) */
+
+  /* ---- 4b. v1.30.3: stop the page rubber-banding at its top and bottom edges.
+     On iPhone, fixed bars (like the tab bar) get dragged along with that bounce. We cancel the
+     vertical drag only when the page (or the sheet you are scrolling) is already at its edge. ---- */
+  try {
+    let g = null;
+    const vScroller = (el) => {
+      while (el && el !== document.body && el !== document.documentElement) {
+        if (el.nodeType === 1) {
+          const oy = getComputedStyle(el).overflowY;
+          if ((oy === 'auto' || oy === 'scroll') && el.scrollHeight > el.clientHeight + 1) return el;
+        }
+        el = el.parentElement;
+      }
+      return null;
+    };
+    document.addEventListener('touchstart', (e) => {
+      g = null;
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      g = { x: t.clientX, y: t.clientY, sc: vScroller(e.target) };
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (!g || e.touches.length !== 1 || !e.cancelable) return;
+      const t = e.touches[0];
+      const dx = t.clientX - g.x, dy = t.clientY - g.y;
+      if (Math.abs(dy) < 3 || Math.abs(dy) < Math.abs(dx)) return;   // horizontal gestures untouched
+      let atTop, atBot;
+      if (g.sc) {
+        atTop = g.sc.scrollTop <= 0;
+        atBot = g.sc.scrollTop + g.sc.clientHeight >= g.sc.scrollHeight - 1;
+      } else {
+        const se = document.scrollingElement || document.documentElement;
+        atTop = (window.scrollY || se.scrollTop) <= 0;
+        atBot = (window.scrollY || se.scrollTop) + window.innerHeight >= se.scrollHeight - 1;
+      }
+      if ((dy > 0 && atTop) || (dy < 0 && atBot)) e.preventDefault();
+    }, { passive: false });
+    document.addEventListener('touchend', () => { g = null; }, { passive: true });
+  } catch (e) {}
 
   /* ---- 5. Swipe a recipe or a past bake to the left to reveal Delete ---- */
   try {
