@@ -780,6 +780,33 @@
   .cv-row { display: block; }
   .cv-each { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 15px; font-weight: 600; color: var(--ink); }
   #bulk-grocery-btn { white-space: nowrap; }
+  .bake-quick-row { margin: 0 0 12px; }
+  .bake-quick-row .btn { display: flex; align-items: center; width: 100%; justify-content: flex-start; gap: 10px; background: var(--bg-elev); border: none; border-radius: var(--radius); box-shadow: var(--shadow-md); padding: 14px 16px; font-size: 16px; font-weight: 500; color: var(--ink); text-align: left; }
+  .bake-quick-row .btn svg { margin: 0 !important; color: var(--ink-mute); flex-shrink: 0; }
+  .bake-quick-row .btn svg.chev { margin-left: auto !important; }
+  .bake-quick-row .btn:active { background: var(--bg-warm); }
+  .bake-quick-row .btn .pz-lbl { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
+  .bake-quick-row .btn .pz-sub { font-size: 12px; font-weight: 400; color: var(--ink-mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .bake-quick-row .btn .pz-lbl { flex: 1; }
+  .hist-pizza { margin-top: 8px; font-size: 12px; color: var(--ink-soft); }
+  .pz-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pz-chip { border: none; background: var(--bg-warm); color: var(--ink); font-family: inherit; font-size: 14px; padding: 8px 13px; border-radius: 100px; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
+  .pz-chip.on { background: var(--crust); color: #fff; }
+  .pz-chip.combo { background: var(--bg-elev); box-shadow: inset 0 0 0 1px var(--line); }
+  .pz-chip.ghost { background: transparent; color: var(--ink-mute); }
+  .pz-chip.wet::after { content: ''; position: absolute; top: 5px; right: 6px; width: 5px; height: 5px; border-radius: 50%; background: #3b82c4; }
+  .pz-cat { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-mute); margin: 12px 0 6px 2px; }
+  .pz-stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--bg-warm); border-radius: 100px; padding: 4px; }
+  .pz-stepper button { width: 38px; height: 38px; border: none; border-radius: 50%; background: var(--bg-elev); font-size: 22px; line-height: 1; color: var(--ink); cursor: pointer; box-shadow: var(--shadow-sm); }
+  .pz-stepper span { min-width: 44px; text-align: center; font-size: 18px; font-weight: 600; }
+  .pz-warn { background: rgba(200, 80, 60, 0.12); color: var(--warn); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; line-height: 1.4; margin-bottom: 10px; }
+  .pz-tip { background: var(--bg-warm); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; line-height: 1.4; color: var(--ink-soft); margin-bottom: 12px; }
+  .pz-totals { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+  .pz-totals b { color: var(--ink); font-weight: 600; }
+  .pz-step { display: flex; gap: 12px; padding: 10px 0; position: relative; }
+  .pz-step + .pz-step::before { content: ''; position: absolute; top: 0; left: 0; right: 0; border-top: 0.5px solid var(--line); }
+  .pz-time { flex: 0 0 74px; font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 600; color: var(--crust-deep); padding-top: 2px; }
+  .pz-text { flex: 1; min-width: 0; font-size: 14px; line-height: 1.45; color: var(--ink); }
 
   /* ===== v1.29.0: container weights ===== */
   .tool-card { background: var(--bg-elev); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px; margin-bottom: 14px; }
@@ -2089,6 +2116,9 @@
         url: `${pwaBaseUrl}?bake=${bake.id}`,
       });
     }
+    try {
+      if (window.crumbPizzaAlerts) for (const it of window.crumbPizzaAlerts(bake, recipe, now, pwaBaseUrl)) items.push(it);
+    } catch (e) { /* pizza alerts are optional */ }
     if (items.length === 0) {
       // Nothing in the future — still call /schedule with empty list to clear any
       // stale entries for this bake on the backend.
@@ -2717,8 +2747,16 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.29.1';
+  const APP_VERSION = '1.30.0';
   const CHANGELOG = [
+    { version: '1.30.0', date: '2026-12-11', notes: [
+      'Pizza bake: pizza dough bakes now have a Pizza bake button. Choose the style, Ooni or oven (steel, stone or pan), number of pies, toppings and an optional eat-at time for that bake only. Your recipe is never changed.',
+      'You get a cook plan with sauce, cheese and dough totals, warnings for dough hydration and wet toppings, and clock times counted back from your eat-at time. With notifications on, the main steps send alerts.',
+      'The setup is saved with the bake and shows in History.',
+    ]},
+    { version: '1.29.2', date: '2026-12-11', notes: [
+      'Container weights are now one tap away during a bake: look for the Container weights button near the top of an active bake.',
+    ]},
     { version: '1.29.1', date: '2026-12-11', notes: [
       'Container Weights is now a simple library: a clean list of your bowls, jars and tubs with their weights in grams. The dough calculator was removed. Tap a container to edit it, or tap Add a Container to save a new one.',
     ]},
@@ -3947,6 +3985,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--ink-mute)"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
           </div>
           ${pills.length > 0 ? `<div class="pills" style="margin-top: 8px; margin-bottom: 0;">${pills.join('')}</div>` : ''}
+          ${b.pizza && window.crumbPizzaSummary ? `<div class="hist-pizza">${escapeHtml(window.crumbPizzaSummary(b.pizza))}</div>` : ''}
           ${notesParts.join('')}
           ${photoStrip}
         </div>`;
@@ -4074,6 +4113,7 @@
         <div style="font-size: 12px; color: var(--ink-mute); margin-bottom: 10px;">Total elapsed: ${formatDur(elapsedMin)}</div>
         ${scoreEl ? `<div style="margin-bottom: 8px;">${scoreEl}</div>` : ''}
         ${pills.length > 0 ? `<div style="display: flex; gap: 6px; flex-wrap: wrap;">${pills.join('')}</div>` : ''}
+        ${bake.pizza && window.crumbPizzaSummary ? `<div class="hist-pizza" style="margin-top: 10px;">${escapeHtml(window.crumbPizzaSummary(bake.pizza))}</div>` : ''}
       </div>
 
       <div class="section-title" style="margin-top: 0;">Timeline</div>
@@ -4972,6 +5012,7 @@
       changeNext: notesData.changeNext,
       notes: notesData.notes,
       photos: notesData.photos,
+      ...(activeBake.pizza ? { pizza: JSON.parse(JSON.stringify(activeBake.pizza)) } : {}),
       // Snapshot the recipe as it was at the end of this bake — preserves history accuracy
       // even if the recipe is edited later. Strip _deleted/_updatedAt so the snapshot is
       // a clean copy (history shouldn't render a tombstoned recipe as deleted).
@@ -5468,6 +5509,7 @@
     if (allDone) {
       container.innerHTML = `
         <div class="bake-banner" style="--bake-accent: ${color.hex}; --bake-accent-soft: ${color.soft};"><span class="label"><span class="dot"></span>Bake complete</span></div>
+        ${window.crumbPizzaRow ? window.crumbPizzaRow(recipe, ab) : ''}
         <div class="bake-hero idle">
           <div class="status">All stages complete</div>
           <div class="stage-name">${escapeHtml(recipe.name)}</div>
@@ -5782,6 +5824,10 @@
           <div class="switch-pill"></div>
         </div>
       ` : ''}
+
+      ${window.crumbPizzaRow ? window.crumbPizzaRow(recipe, ab) : ''}
+      <div class="bake-quick-row"><button class="btn btn-ghost btn-sm" data-open-containers>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M3 10h18a9 8 0 0 1-18 0z"/><path d="M8 20h8"/></svg><span>Container weights</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color: var(--ink-mute);"><path d="M9 18l6-6-6-6"/></svg></button></div>
 
       <div class="bake-hero ${heroState}${ab.paused ? ' idle' : ''}" style="--bake-accent: ${color.hex}; --bake-accent-soft: ${color.soft};">
         ${showOverdueBadge && !ab.paused ? '<div class="overdue-badge">Overdue · Don\'t forget to mark done</div>' : ''}
@@ -11808,6 +11854,8 @@ Here is the recipe:
       }
       return;
     }
+    const pzOpen = e.target.closest('[data-open-pizza]');
+    if (pzOpen) { openPizza(pzOpen.dataset.openPizza); return; }
     if (e.target.closest('[data-open-containers]')) {
       const gear = document.getElementById('btn-open-settings');
       if (gear) gear.click();
@@ -12251,6 +12299,287 @@ Here is the recipe:
       ctSave(); ctResetForm();
     });
   })();
+
+  /* ------------------------------------------------------------------------
+     PIZZA BAKE (v1.30.0): per-bake pizza setup, saved on the active bake (bake.pizza)
+     ------------------------------------------------------------------------ */
+  const PZ_STYLES = [
+    { id: 'neapolitan', name: 'Neapolitan', g: 250, inch: 11, method: 'ooni', sauce: 60, cheese: 90, hyd: [58, 72], ooni: [60, 90], rot: 20, oven: [5, 7], proof: 0,
+      tip: 'Handle the dough as little as possible before it hits the stone. You want that puffy, airy rim intact.' },
+    { id: 'ny', name: 'New York', g: 340, inch: 14, method: 'oven', sauce: 90, cheese: 150, hyd: [58, 65], ooni: [180, 240], rot: 30, oven: [6, 9], proof: 0,
+      tip: 'Foldable slice, thin center. Stretch from the middle out and leave a bit more dough at the rim.' },
+    { id: 'detroit', name: 'Detroit', g: 400, inch: 0, method: 'oven', sauce: 70, cheese: 220, hyd: [70, 78], ooni: [480, 600], rot: 120, oven: [12, 15], proof: 60,
+      pan: '8×10" Detroit steel pan', tip: 'Cheese goes all the way to the pan edges for that crispy, caramelized "frico" border. Sauce goes on top, after baking, in stripes.' },
+    { id: 'grandma', name: 'Grandma', g: 380, inch: 0, method: 'oven', sauce: 100, cheese: 140, hyd: [65, 75], ooni: [480, 600], rot: 120, oven: [10, 14], proof: 60,
+      pan: '9×13" sheet pan', tip: 'Thinner and oilier than Sicilian. Press it out with your fingertips right in the pan instead of stretching by hand.' },
+    { id: 'sicilian', name: 'Sicilian', g: 450, inch: 0, method: 'oven', sauce: 80, cheese: 200, hyd: [70, 76], ooni: [600, 720], rot: 120, oven: [18, 22], proof: 90,
+      pan: '9×13" quarter sheet pan', tip: 'Let the shaped dough rest in the oiled pan before topping. That is what gives Sicilian its airy, focaccia-like crumb.' },
+    { id: 'deep-dish', name: 'Chicago Deep Dish', g: 500, inch: 0, method: 'oven', sauce: 150, cheese: 250, hyd: [50, 58], ooni: [900, 1200], rot: 180, oven: [25, 35], proof: 30,
+      pan: '9-10" round deep-dish pan (2-3" tall)', tip: 'Built upside-down: cheese goes directly on the dough first, toppings next, chunky sauce on top last. It protects the crust from getting soggy under a long bake.' },
+    { id: 'roman', name: 'Roman al Taglio', g: 600, inch: 0, method: 'oven', sauce: 70, cheese: 180, hyd: [75, 85], ooni: [600, 780], rot: 120, oven: [15, 20], proof: 45,
+      pan: '13×18" half sheet pan', tip: 'This dough is very wet and unshapeable by hand. Use a bowl scraper or oiled hands to spread it into the pan corners.' },
+    { id: 'bar-pie', name: 'Bar Pie', g: 200, inch: 12, method: 'oven', sauce: 70, cheese: 130, hyd: [45, 55], ooni: [150, 210], rot: 30, oven: [8, 10], proof: 0,
+      tip: 'Roll it out cracker-thin with a pin, not by hand, and dock it all over with a fork to stop it bubbling up.' },
+  ];
+  const PZ_CATS = [['sauce', 'Sauce'], ['cheese', 'Cheese'], ['protein', 'Protein'], ['veg', 'Vegetables'], ['finishing', 'After the bake']];
+  // [id, name, category, wet, addAfterBake]
+  const PZ_TOPPINGS = [
+    ['san-marzano', 'San Marzano sauce', 'sauce', 1, 0], ['white-garlic', 'White garlic sauce', 'sauce', 0, 0], ['pesto', 'Pesto', 'sauce', 0, 0],
+    ['bbq-sauce', 'BBQ sauce', 'sauce', 0, 0], ['buffalo-sauce', 'Buffalo sauce', 'sauce', 0, 0],
+    ['fresh-mozz', 'Fresh mozzarella', 'cheese', 1, 0], ['low-moist-mozz', 'Low-moisture mozz', 'cheese', 0, 0], ['parmesan', 'Parmesan', 'cheese', 0, 0],
+    ['ricotta', 'Ricotta', 'cheese', 1, 0], ['provolone', 'Provolone', 'cheese', 0, 0], ['goat-cheese', 'Goat cheese', 'cheese', 0, 0], ['blue-cheese', 'Blue cheese', 'cheese', 0, 0],
+    ['pepperoni', 'Pepperoni', 'protein', 0, 0], ['sausage', 'Italian sausage', 'protein', 0, 0], ['bacon', 'Bacon', 'protein', 0, 0], ['ham', 'Ham', 'protein', 0, 0],
+    ['meatball', 'Meatball, sliced', 'protein', 0, 0], ['chicken', 'Grilled chicken', 'protein', 0, 0], ['anchovies', 'Anchovies', 'protein', 0, 0],
+    ['mushroom', 'Mushroom', 'veg', 1, 0], ['onion', 'Red onion', 'veg', 0, 0], ['bell-pepper', 'Bell pepper', 'veg', 0, 0], ['black-olives', 'Black olives', 'veg', 0, 0],
+    ['jalapeno', 'Jalapeño', 'veg', 0, 0], ['spinach', 'Spinach', 'veg', 1, 0], ['garlic', 'Roasted garlic', 'veg', 0, 0], ['pineapple', 'Pineapple', 'veg', 1, 0],
+    ['tomato-slices', 'Fresh tomato slices', 'veg', 1, 0],
+    ['basil', 'Fresh basil', 'finishing', 1, 1], ['arugula', 'Arugula', 'finishing', 1, 1], ['chili-oil', 'Chili oil', 'finishing', 0, 1], ['grated-parm', 'Grated parmesan', 'finishing', 0, 1],
+    ['honey', 'Honey drizzle', 'finishing', 0, 1], ['red-pepper-flakes', 'Red pepper flakes', 'finishing', 0, 1], ['flaky-salt', 'Flaky salt', 'finishing', 0, 1],
+  ];
+  const PZ_COMBOS = [
+    ['Margherita', ['san-marzano', 'fresh-mozz', 'basil']],
+    ['Pepperoni', ['san-marzano', 'low-moist-mozz', 'pepperoni']],
+    ['Cheese', ['san-marzano', 'low-moist-mozz']],
+    ['White', ['white-garlic', 'fresh-mozz', 'ricotta', 'garlic', 'grated-parm']],
+    ['Buffalo Chicken', ['buffalo-sauce', 'chicken', 'low-moist-mozz', 'blue-cheese']],
+  ];
+  // Minutes from switching on to launching pie 1. Oven times are totals from switching on (Baking Steel: 45-60 min with steel).
+  const PZ_LEAD = { ooni: 35, steel: 45, stone: 60, pan: 20 };
+  const PZ_DEFAULT = () => ({ style: 'neapolitan', method: 'ooni', surface: 'steel', pies: 2, toppings: [], eatAt: '', eatAtMs: null, proofMin: null });
+
+  function pzIsPizza(recipe) {
+    if (!recipe) return false;
+    const cat = (state.categories || []).find(c => c.id === recipe.categoryId && !c._deleted);
+    return !!(cat && /pizza/i.test(cat.name || '')) || recipe.icon === 'pizza';
+  }
+  const pzStyle = (id) => PZ_STYLES.find(s => s.id === id) || PZ_STYLES[0];
+  const pzMethodLabel = (pz) => pz.method === 'ooni' ? 'Ooni' : `Oven (${pz.surface || 'steel'})`;
+  function pzSummary(pz) {
+    if (!pz) return '';
+    const st = pzStyle(pz.style);
+    const names = PZ_TOPPINGS.filter(t => (pz.toppings || []).includes(t[0])).map(t => t[1]);
+    const shown = names.slice(0, 4).join(', ') + (names.length > 4 ? ` +${names.length - 4}` : '');
+    const pies = Math.max(1, parseInt(pz.pies, 10) || 1);
+    return [st.name, pzMethodLabel(pz), `${pies} ${pies === 1 ? 'pie' : 'pies'}`, shown].filter(Boolean).join(' · ');
+  }
+  window.crumbPizzaSummary = pzSummary;
+
+  function pzDoughEnd(recipe, ab) {
+    try {
+      const n = (recipe.stages || []).length;
+      if (!n || getCurrentStageIdx(recipe, ab) === -1) return null;
+      return getStageScheduledStart(recipe, n - 1, ab).getTime() + getStageDur(recipe, n - 1, ab) * 60000;
+    } catch (e) { return null; }
+  }
+
+  // Builds the cook plan. Step times are minutes relative to launching pie 1 (L); with an eat-at time they become clock times.
+  function pzPlan(pz, recipe, ab, now) {
+    now = now || Date.now();
+    const st = pzStyle(pz.style);
+    const pies = Math.max(1, Math.min(12, parseInt(pz.pies, 10) || 1));
+    const ooni = pz.method === 'ooni';
+    const surface = pz.surface || 'steel';
+    const chosen = PZ_TOPPINGS.filter(t => (pz.toppings || []).includes(t[0]));
+    const before = chosen.filter(t => !t[4]);
+    const after = chosen.filter(t => t[4]);
+    const wet = before.filter(t => t[3]).length;
+    const isPan = !!st.pan;
+    const proof = isPan ? (typeof pz.proofMin === 'number' ? pz.proofMin : st.proof) : 0;
+    const cookMid = ooni ? (st.ooni[0] + st.ooni[1]) / 120 : (st.oven[0] + st.oven[1]) / 2;
+    const interval = Math.max(2, Math.round(cookMid + 3));
+    const lead = ooni ? PZ_LEAD.ooni : PZ_LEAD[surface];
+    const topLead = isPan ? 5 : 10;
+    const finishAt = cookMid + (pies - 1) * interval;
+    const warnings = [];
+    if (wet >= 2) warnings.push('High moisture load before the bake. Pat wet toppings dry or use less sauce to avoid a soggy center.');
+    const hyd = recipe ? computeHydration(recipe.ingredients) : null;
+    let shapeNote = '';
+    if (hyd !== null && hyd !== undefined) {
+      const [lo, hi] = st.hyd;
+      if (hyd < lo) warnings.push(`This dough is ${hyd}% hydration, drier than typical for ${st.name} (${lo}-${hi}%). Expect a tighter crumb and less oven spring.`);
+      else if (hyd > hi) warnings.push(`This dough is ${hyd}% hydration, wetter than typical for ${st.name} (${lo}-${hi}%). Handle gently; it will be extra sticky and prone to tearing.`);
+      if (hyd >= 70) shapeNote = ' The dough is high-hydration: use wet hands or extra bench flour and do not overwork it.';
+      else if (hyd <= 58) shapeNote = ' The dough is on the drier side: give it a few extra minutes to relax if it resists stretching.';
+    }
+    const fmtMin = (s) => s < 120 ? `${s} sec` : `${Math.round(s / 6) / 10} min`;
+    const cookText = (a, b) => `${fmtMin(a)}-${fmtMin(b)}`;
+    const afterText = after.length ? after.map(t => t[1]).join(', ') : '';
+    const steps = [];
+    steps.push({ k: 'out', phase: 'Dough', at: -(topLead + proof) - 60, text: 'If the dough is in the fridge, take it out now so it can come up to room temperature (about 60 min).' });
+    steps.push({ k: 'preheat', phase: 'Preheat', at: -lead, text: ooni
+      ? 'Light the Ooni and preheat until the stone reads at least 750°F (check with an infrared thermometer rather than guessing). Let it soak about 15 min once it is up to temperature.'
+      : `Preheat the oven to 550°F (max) with the ${surface} on the top-third rack. Allow about ${lead} min in total from switching it on.` });
+    if (isPan) {
+      steps.push({ k: 'shape', phase: 'Shape', at: -(topLead + proof), text: `Shape ${st.g} g of dough to fit your ${st.pan}${proof ? `, then let it proof ${proof} min` : ''}.${shapeNote}` });
+    } else {
+      steps.push({ k: 'shape', phase: 'Shape', at: -topLead, text: `Shape ${st.g} g of dough to about ${st.inch}", keeping a puffy outer rim.${shapeNote}` });
+    }
+    steps.push({ k: 'top', phase: 'Top', at: -5, text: `${st.sauce} g sauce and ${st.cheese} g cheese per pie.${before.length ? ` Toppings: ${before.map(t => t[1]).join(', ')}.` : ''}${afterText ? ` Hold back: ${afterText}.` : ''}` });
+    if (ooni) {
+      const rot = st.rot <= 30 ? `every ${st.rot} sec` : `every ${Math.round(st.rot / 60)} min`;
+      steps.push({ k: 'cook', phase: 'Cook', at: 0, text: `Launch pie 1 onto the stone. Rotate ${rot}. Cook time ${cookText(st.ooni[0], st.ooni[1])}.${st.ooni[1] > 120 ? ' This style is thicker, so it needs real dwell time.' : ''}${pies > 1 ? ` Then one pie about every ${interval} min; shape and top the next while one cooks.` : ''}` });
+    } else {
+      steps.push({ k: 'cook', phase: 'Bake', at: 0, text: `Bake pie 1 for ${st.oven[0]}-${st.oven[1]} min. If it needs color on top, finish 60-90 sec under the broiler and watch it closely.${pies > 1 ? ` Then one pie about every ${interval} min.` : ''}` });
+    }
+    steps.push({ k: 'finish', phase: 'Finish', at: finishAt, text: afterText ? `Add ${afterText} right ${ooni ? 'off the stone' : 'out of the oven'}, then eat.` : 'Slice and eat.' });
+
+    steps.sort((x, y) => x.at - y.at);
+    let L = null;
+    if (pz.eatAtMs) {
+      L = Math.round((pz.eatAtMs - finishAt * 60000) / 60000) * 60000;
+      for (const s of steps) s.time = L + Math.round(s.at) * 60000;
+      const first = Math.min(...steps.map(s => s.time));
+      if (first < now - 60000) {
+        const shift = now - first;
+        const earliest = new Date(Math.ceil((pz.eatAtMs + shift) / 300000) * 300000);
+        warnings.push(`That eat-at time is too soon for this plan. The earliest that works is ${formatTime(earliest)}.`);
+      }
+      const doughEnd = pzDoughEnd(recipe, ab);
+      const shapeStep = steps.find(s => s.k === 'shape');
+      if (doughEnd && shapeStep && doughEnd > shapeStep.time) {
+        warnings.push(`The dough is not finished until ${formatTime(new Date(doughEnd))}, but the plan needs it by ${formatTime(new Date(shapeStep.time))}.`);
+      }
+    }
+    return { st, pies, steps, warnings, tip: st.tip, L, eatAtMs: pz.eatAtMs || null,
+      totals: { dough: pies * st.g, sauce: pies * st.sauce, cheese: pies * st.cheese }, ooni };
+  }
+  window.crumbPizzaPlan = pzPlan;
+
+  // Push alerts for the main steps, added to the bake's existing schedule (same bake id, so cancel/heartbeat just work).
+  window.crumbPizzaAlerts = function (bake, recipe, now, base) {
+    const pz = bake && bake.pizza;
+    if (!pz || !pz.eatAtMs || pz.alerts === false) return [];
+    const plan = pzPlan(pz, recipe, bake, now);
+    const label = { out: 'Take the dough out of the fridge', preheat: plan.ooni ? 'Time to light and preheat the Ooni' : 'Time to preheat the oven',
+      shape: 'Time to shape your pizza dough', cook: plan.pies > 1 ? 'Launch pie 1' : 'Time to cook the pizza', finish: 'Pizza time' };
+    const out = [];
+    for (const s of plan.steps) {
+      if (!label[s.k] || !s.time || s.time <= now + 15000) continue;
+      out.push({ fireAt: s.time, title: `Baking · ${recipe.name}`, body: label[s.k], tag: `pz-${bake.id}-${s.k}`, url: `${base}?bake=${bake.id}` });
+    }
+    return out;
+  };
+
+  window.crumbPizzaRow = function (recipe, ab) {
+    if (!pzIsPizza(recipe) || !ab) return '';
+    const sub = ab.pizza ? pzSummary(ab.pizza) : 'Style, method and toppings for this bake';
+    return `<div class="bake-quick-row"><button class="btn btn-ghost btn-sm" data-open-pizza="${esc(ab.id)}">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21 3.5 6.5a15 15 0 0 1 17 0L12 21z"/><circle cx="12" cy="9.5" r="1"/><circle cx="9" cy="7" r="0.6"/><circle cx="15" cy="7" r="0.6"/></svg>
+      <span class="pz-lbl"><span>Pizza bake</span><span class="pz-sub">${esc(sub)}</span></span>
+      <svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color: var(--ink-mute);"><path d="M9 18l6-6-6-6"/></svg></button></div>`;
+  };
+
+  let pzBakeId = null;
+  const pzBake = () => (typeof getActiveBakeById === 'function' ? getActiveBakeById(pzBakeId) : null);
+  function pzSet(patch) {
+    const ab = pzBake();
+    if (!ab) return;
+    ab.pizza = { ...PZ_DEFAULT(), ...(ab.pizza || {}), ...patch };
+    saveState();
+    if ((ab.pizza.eatAtMs || 'eatAtMs' in patch) && typeof isPushNotificationsActive === 'function' && isPushNotificationsActive()) { try { markBakeRemindersStale(ab); } catch (e) {} }
+    const sub = document.querySelector(`[data-open-pizza="${pzBakeId}"] .pz-sub`);
+    if (sub) sub.textContent = pzSummary(ab.pizza);
+  }
+  const pzChip = (attr, val, label, on, extra) => `<button type="button" class="pz-chip${on ? ' on' : ''}${extra || ''}" ${attr}="${esc(val)}">${esc(label)}</button>`;
+
+  function pzRenderSetup() {
+    const ab = pzBake();
+    const body = document.getElementById('pz-setup');
+    if (!ab || !body) return;
+    const pz = { ...PZ_DEFAULT(), ...(ab.pizza || {}) };
+    const st = pzStyle(pz.style);
+    const sel = new Set(pz.toppings || []);
+    const pies = Math.max(1, parseInt(pz.pies, 10) || 1);
+    body.innerHTML = `
+      <div class="field"><label>Style</label>
+        <div class="pz-chips">${PZ_STYLES.map(s => pzChip('data-pz-style', s.id, s.name, s.id === st.id)).join('')}</div>
+        <p class="help">${esc(st.g)} g dough${st.inch ? `, about ${st.inch}"` : ''}${st.pan ? `, ${esc(st.pan)}` : ''} per pie.</p></div>
+      <div class="field"><label>Method</label>
+        <div class="pz-chips">${pzChip('data-pz-method', 'ooni', 'Ooni', pz.method === 'ooni')}${pzChip('data-pz-method', 'oven', 'Oven', pz.method === 'oven')}</div>
+        ${pz.method === 'oven' ? `<div class="pz-chips" style="margin-top: 8px;">${['steel', 'stone', 'pan'].map(s => pzChip('data-pz-surface', s, s[0].toUpperCase() + s.slice(1), (pz.surface || 'steel') === s)).join('')}</div>` : ''}</div>
+      <div class="field"><label>Pies</label>
+        <div class="pz-stepper"><button type="button" data-pz-pies="-1" aria-label="Fewer pies">&minus;</button><span id="pz-pies">${pies}</span><button type="button" data-pz-pies="1" aria-label="More pies">+</button></div></div>
+      <div class="field"><label>Toppings</label>
+        <div class="pz-chips" style="margin-bottom: 10px;">${PZ_COMBOS.map(c => pzChip('data-pz-combo', c[0], c[0], false, ' combo')).join('')}${sel.size ? pzChip('data-pz-clear', '1', 'Clear', false, ' ghost') : ''}</div>
+        ${PZ_CATS.map(([cid, cname]) => `<div class="pz-cat">${esc(cname)}</div><div class="pz-chips">${PZ_TOPPINGS.filter(t => t[2] === cid).map(t => pzChip('data-pz-top', t[0], t[1], sel.has(t[0]), t[3] ? ' wet' : '')).join('')}</div>`).join('')}
+        <p class="help">A dot marks wet toppings. Two or more wet toppings before the bake triggers a warning.</p></div>
+      ${st.pan ? `<div class="field"><label for="pz-proof">Pan proof (minutes)</label>
+        <input id="pz-proof" type="text" inputmode="numeric" autocomplete="off" value="${typeof pz.proofMin === 'number' ? pz.proofMin : st.proof}">
+        <p class="help">Time the dough rests in the pan before baking. Use 0 if your dough recipe already includes a pan rise.</p></div>` : ''}
+      <div class="field"><label for="pz-eat">Eat at (optional)</label>
+        <input id="pz-eat" type="time" value="${esc(pz.eatAt || '')}">
+        <p class="help">Counts back from this time to give each step a clock time. With notifications on, you also get an alert for the main steps.</p></div>`;
+  }
+
+  function pzRenderPlan() {
+    const ab = pzBake();
+    const out = document.getElementById('pz-plan');
+    if (!ab || !out) return;
+    const recipe = state.recipes.find(r => r.id === ab.recipeId);
+    const pz = { ...PZ_DEFAULT(), ...(ab.pizza || {}) };
+    const p = pzPlan(pz, recipe, ab);
+    const t = p.totals;
+    out.innerHTML = `
+      <div class="tool-card">
+        <div class="ct-title">Cook plan</div>
+        ${p.warnings.map(w => `<div class="pz-warn">${esc(w)}</div>`).join('')}
+        <div class="pz-tip">${esc(p.tip)}</div>
+        <div class="pz-totals"><span><b>${t.dough} g</b> dough</span><span><b>${t.sauce} g</b> sauce</span><span><b>${t.cheese} g</b> cheese</span></div>
+        ${p.steps.map(s => `<div class="pz-step"><div class="pz-time">${s.time ? esc(formatTime(new Date(s.time))) : esc(s.phase)}</div><div class="pz-text">${s.time ? `<b>${esc(s.phase)}.</b> ` : ''}${esc(s.text)}</div></div>`).join('')}
+      </div>`;
+  }
+
+  function openPizza(bakeId) {
+    pzBakeId = bakeId;
+    if (!pzBake()) return;
+    const m = ensureToolModal('modal-pizza', 'Pizza Bake', '<div id="pz-setup"></div><div id="pz-plan"></div>');
+    if (!m._wired) {
+      m._wired = true;
+      m.addEventListener('click', (e) => {
+        const ab = pzBake();
+        if (!ab) return;
+        const cur = { ...PZ_DEFAULT(), ...(ab.pizza || {}) };
+        const b = (sel) => e.target.closest(sel);
+        let el;
+        if ((el = b('[data-pz-style]'))) pzSet({ style: el.dataset.pzStyle });
+        else if ((el = b('[data-pz-method]'))) pzSet({ method: el.dataset.pzMethod });
+        else if ((el = b('[data-pz-surface]'))) pzSet({ surface: el.dataset.pzSurface });
+        else if ((el = b('[data-pz-pies]'))) pzSet({ pies: Math.max(1, Math.min(12, (parseInt(cur.pies, 10) || 1) + parseInt(el.dataset.pzPies, 10))) });
+        else if ((el = b('[data-pz-top]'))) {
+          const id = el.dataset.pzTop, s = new Set(cur.toppings || []);
+          s.has(id) ? s.delete(id) : s.add(id);
+          pzSet({ toppings: [...s] });
+        } else if ((el = b('[data-pz-combo]'))) {
+          const c = PZ_COMBOS.find(x => x[0] === el.dataset.pzCombo);
+          if (c) pzSet({ toppings: [...c[1]] });
+        } else if (b('[data-pz-clear]')) pzSet({ toppings: [] });
+        else return;
+        try { haptic('light'); } catch (e2) {}
+        pzRenderSetup(); pzRenderPlan();
+      });
+      m.addEventListener('input', (e) => {
+        if (e.target.id !== 'pz-proof') return;
+        const v = parseInt(e.target.value, 10);
+        pzSet({ proofMin: isFinite(v) ? Math.max(0, Math.min(480, v)) : null });
+        pzRenderPlan();
+      });
+      m.addEventListener('change', (e) => {
+        if (e.target.id !== 'pz-eat') return;
+        const v = e.target.value;
+        let ms = null;
+        if (/^\d{1,2}:\d{2}$/.test(v)) {
+          const [h, mi] = v.split(':').map(Number);
+          const d = new Date(); d.setHours(h, mi, 0, 0);
+          if (d.getTime() < Date.now() - 60000) d.setDate(d.getDate() + 1);
+          ms = d.getTime();
+        }
+        pzSet({ eatAt: v || '', eatAtMs: ms });
+        pzRenderPlan();
+      });
+    }
+    pzRenderSetup(); pzRenderPlan();
+    showModal('modal-pizza');
+  }
 
   gLoad();
   updateBadge();
