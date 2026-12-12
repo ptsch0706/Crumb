@@ -2701,12 +2701,20 @@
   ];
   const MAX_ACTIVE_BAKES = 6;
 
+  // Random color for a new bake, never one already used by another live bake (a bake with no
+  // saved color displays as the first color, so that counts as used). Also avoids repeating the
+  // color of the last bake started, when there is another choice.
   function pickNextBakeColor() {
-    const used = new Set((state.activeBakes || []).map(b => b.color));
-    for (const c of BAKE_COLORS) {
-      if (!used.has(c.id)) return c.id;
-    }
-    return BAKE_COLORS[0].id;
+    const used = new Set((state.activeBakes || []).filter(b => !b._deleted).map(b => getBakeColor(b.color).id));
+    let free = BAKE_COLORS.filter(c => !used.has(c.id));
+    if (free.length === 0) free = BAKE_COLORS.slice();
+    let last = null;
+    try { last = localStorage.getItem('crumb-last-bake-color'); } catch (e) {}
+    const fresh = free.filter(c => c.id !== last);
+    const pool = fresh.length > 0 ? fresh : free;
+    const pick = pool[Math.floor(Math.random() * pool.length)].id;
+    try { localStorage.setItem('crumb-last-bake-color', pick); } catch (e) {}
+    return pick;
   }
 
   function getBakeColor(colorId) {
@@ -2747,8 +2755,14 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.0';
+  const APP_VERSION = '1.30.2';
   const CHANGELOG = [
+    { version: '1.30.2', date: '2026-12-12', notes: [
+      'New bakes now get a random color, and never the same color as another bake that is already active or the one you started last.',
+    ]},
+    { version: '1.30.1', date: '2026-12-12', notes: [
+      'Active bake cards no longer show the color name (like "Crust") under the recipe name. The card\'s colored stripe and progress bar already show it.',
+    ]},
     { version: '1.30.0', date: '2026-12-11', notes: [
       'Pizza bake: pizza dough bakes now have a Pizza bake button. Choose the style, Ooni or oven (steel, stone or pan), number of pies, toppings and an optional eat-at time for that bake only. Your recipe is never changed.',
       'You get a cook plan with sauce, cheese and dough totals, warnings for dough hydration and wet toppings, and clock times counted back from your eat-at time. With notifications on, the main steps send alerts.',
@@ -7962,7 +7976,6 @@ Here is the recipe:
             <div style="display: flex; align-items: center;">${renderRecipeIcon(recipe.icon, 28)}</div>
             <div style="flex: 1; min-width: 0;">
               <div style="font-family: 'Fraunces', serif; font-size: 17px; font-weight: 500; color: var(--ink); line-height: 1.2;">${escapeHtml(recipe.name)}</div>
-              <div style="font-size: 11px; color: ${color.hex}; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px;">${color.name}</div>
             </div>
             <button data-end-bake="${b.id}" style="background: none; border: 1px solid var(--line); color: var(--ink-mute); padding: 4px 10px; border-radius: 100px; font-family: inherit; font-size: 11px; font-weight: 500; cursor: pointer;">End</button>
           </div>
