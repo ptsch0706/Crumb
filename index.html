@@ -511,6 +511,15 @@
     padding: 7px 0 calc(var(--safe-bot) + 4px);
   }
 
+  /* ===== v1.30.12: compact / expand on an active bake ===== */
+  .ab-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+  .ab-head-row .section-title { margin-bottom: 8px; }
+  .ab-toggle { margin-bottom: 6px; padding: 4px 10px; font-size: 12px; color: var(--ink-mute); display: inline-flex; align-items: center; gap: 4px; flex: none; }
+  .ab-ing-sum { display: none; background: var(--bg-elev); box-shadow: var(--shadow-sm); border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px; font-size: 14px; color: var(--ink-mute); cursor: pointer; }
+  .ab-ing-head.is-compact .ab-ing-sum { display: block; }
+  .ab-ing-head.is-compact + .ing-list { display: none; }
+  .ab-done-sum { cursor: pointer; }
+
   /* ===== v1.30.9: single-line-looking fields that grow to show all their text ===== */
   textarea.grow { min-height: 0; height: auto; resize: none; overflow: hidden; line-height: 1.3; display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
   .stage-row textarea.grow { min-width: 0; }
@@ -1261,6 +1270,11 @@
       <button class="btn btn-block opt-btn" id="opt-edit-recipe" style="text-align: left; display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-top: 8px;">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.12 2.12 0 1 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
         <span style="flex: 1;">Edit Recipe</span>
+      </button>
+
+      <button class="btn btn-block opt-btn" id="opt-containers" style="text-align: left; display: flex; align-items: center; gap: 12px; padding: 14px 16px; margin-top: 8px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18a9 8 0 0 1-18 0z"/><path d="M8 20h8"/></svg>
+        <span style="flex: 1;">Container Weights</span>
       </button>
     </div>
   </div>
@@ -2763,8 +2777,14 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.11';
+  const APP_VERSION = '1.30.13';
   const CHANGELOG = [
+    { version: '1.30.13', date: '2026-12-13', notes: [
+      'Container weights moved into Bake Options on an active bake (the card under the Baking Mode toggle is gone), freeing up space on the bake screen.',
+    ]},
+    { version: '1.30.12', date: '2026-12-13', notes: [
+      'Active bake: new Compact / Expand buttons on Ingredients and on the All Stages list. Compact folds finished steps into a single "N completed steps" row, and each step you finish folds in automatically. Your choice is remembered.',
+    ]},
     { version: '1.30.11', date: '2026-12-13', notes: [
       'Recipe editor: every step now has up and down arrow buttons to move it earlier or later in the recipe. A step keeps its timers and settings when it moves.',
     ]},
@@ -3467,6 +3487,40 @@
   // since grams is the canonical baking unit and the toggle is meant for quick reference
   // conversions ("how many oz is that?") not lasting preferences.
   const _ingredientUnitOverride = new Map();
+
+  // Active-bake display preference: compact (true) or expanded (false) for the ingredient list and
+  // for finished steps. Remembered on this device; not part of any bake or recipe.
+  const AB_VIEW_KEY = 'crumb-ab-view-v1';
+  const _abView = (() => {
+    const d = { ing: false, done: false };
+    try { return Object.assign(d, JSON.parse(localStorage.getItem(AB_VIEW_KEY) || '{}')); } catch (e) { return d; }
+  })();
+  let _abLast = null;
+  function abViewSet(k, v) {
+    _abView[k] = !!v;
+    try { localStorage.setItem(AB_VIEW_KEY, JSON.stringify(_abView)); } catch (e) {}
+  }
+  function abToggleBtn(key, compact) {
+    return `<button class="btn-ghost btn btn-sm ab-toggle" data-ab-toggle="${key}" aria-expanded="${compact ? 'false' : 'true'}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${compact ? '<path d="M7 10l5 5 5-5"/>' : '<path d="M7 14l5-5 5 5"/>'}</svg>
+      ${compact ? 'Expand' : 'Compact'}</button>`;
+  }
+  function abIngHead(ab, n) {
+    const c = _abView.ing;
+    const suffix = ab.scaleFactor && ab.scaleFactor !== 1 ? ` <span style="font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-mute);">· scaled ${ab.scaleFactor}×</span>` : '';
+    return `<div class="ab-ing-head ${c ? 'is-compact' : ''}">
+        <div class="ab-head-row"><div class="section-title">Ingredients${suffix}</div>${abToggleBtn('ing', c)}</div>
+        <div class="ab-ing-sum" data-ab-toggle="ing">${n} ingredient${n === 1 ? '' : 's'} · tap to show</div>
+      </div>`;
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('[data-ab-toggle]');
+    if (!b) return;
+    const key = b.dataset.abToggle;
+    abViewSet(key, !_abView[key]);
+    haptic('light');
+    if (_abLast) renderActiveBake(_abLast.recipe, _abLast.bake);
+  });
 
   // Transient set of optional stages the user has toggled OFF for the bake they're
   // currently scheduling (not started yet). Keyed by `${recipeId}:${stageIdx}`. Default
@@ -5545,6 +5599,7 @@
   function renderActiveBake(recipe, bake) {
     const ab = bake || getFocusedBake();
     if (!ab) return;
+    _abLast = { recipe, bake: ab };
     const color = getBakeColor(ab.color);
     const container = document.getElementById('schedule-content');
     // #1 — auto-complete any wait stages whose time has passed
@@ -5625,7 +5680,7 @@
           </div>
           <p class="help" style="margin-top: 8px; text-align: center;">Tap to skip the prep window and begin ${escapeHtml(firstStage.name)} immediately.</p>
           ${recipe.ingredients && recipe.ingredients.length > 0 ? `
-            <div class="section-title">Ingredients${ab.scaleFactor && ab.scaleFactor !== 1 ? ` <span style="font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-mute);">· scaled ${ab.scaleFactor}×</span>` : ''}</div>
+            ${abIngHead(ab, (recipe.ingredients || []).length)}
             <div class="ing-list">
               ${recipe.ingredients.map(ing => {
                 const scaledQty = scaleQuantity(ing.qty || '', ab.scaleFactor || 1);
@@ -5884,8 +5939,6 @@
       ` : ''}
 
       ${window.crumbPizzaRow ? window.crumbPizzaRow(recipe, ab) : ''}
-      <div class="bake-quick-row"><button class="btn btn-ghost btn-sm" data-open-containers>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 6px; vertical-align: -2px;"><path d="M3 10h18a9 8 0 0 1-18 0z"/><path d="M8 20h8"/></svg><span>Container weights</span><svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" style="color: var(--ink-mute);"><path d="M9 18l6-6-6-6"/></svg></button></div>
 
       <div class="bake-hero ${heroState}${ab.paused ? ' idle' : ''}" style="--bake-accent: ${color.hex}; --bake-accent-soft: ${color.soft};">
         ${showOverdueBadge && !ab.paused ? '<div class="overdue-badge">Overdue · Don\'t forget to mark done</div>' : ''}
@@ -5961,7 +6014,7 @@
       <button class="btn btn-block" id="btn-edit-recipe-active" style="display: none;"></button>
 
       ${recipe.ingredients && recipe.ingredients.length > 0 ? `
-        <div class="section-title">Ingredients${ab.scaleFactor && ab.scaleFactor !== 1 ? ` <span style="font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-mute);">· scaled ${ab.scaleFactor}×</span>` : ''}</div>
+        ${abIngHead(ab, (recipe.ingredients || []).length)}
         <div class="ing-list">
           ${getScaledIngredients(recipe, ab.scaleFactor || 1).map(ing => `
             <div class="ing-row">
@@ -5972,7 +6025,7 @@
         </div>
       ` : ''}
 
-      <div class="section-title">All Stages</div>
+      <div class="ab-head-row"><div class="section-title">All Stages</div>${ab.stageStates.some(x => x.done) ? abToggleBtn('done', _abView.done) : ''}</div>
       <div class="upcoming-list">
         ${(() => {
           const originalStart = new Date(ab.startedAt);
@@ -5985,7 +6038,7 @@
             t = stageEnd;
           }
           const pacing = computeRecipePacing(recipe);
-          return recipe.stages.map((s, i) => {
+          const rows = recipe.stages.map((s, i) => {
             const st = ab.stageStates[i];
             const stStart = getStageScheduledStart(recipe, i, ab);
             const planned = plannedTimes[i];
@@ -6020,7 +6073,7 @@
               timeLine = `${formatTime(stStart)} · ${formatDur(s.durMin)}${pacingHint}`;
             }
 
-            return `
+            return { done: !!st.done, name: s.name, html: `
               <div class="upcoming-item ${st.done ? 'done' : ''}" style="${isCurrent ? `border-color: ${color.hex}; background: ${color.soft};` : ''}">
                 <div class="num"${isCurrent ? ` style="background: ${color.hex}; color: white;"` : ''}>${st.done ? '✓' : i + 1}</div>
                 <div class="info">
@@ -6035,8 +6088,25 @@
                   </button>
                 </div>
               </div>
-            `;
-          }).join('');
+            ` };
+          });
+          // Compact: fold each run of finished steps into one summary row. Runs are recomputed on every
+          // render, so a step you finish moments from now is folded in automatically.
+          if (!_abView.done) return rows.map(r => r.html).join('');
+          let out = '', run = [];
+          const flush = () => {
+            if (!run.length) return;
+            const names = run.map(r => escapeHtml(r.name)).join(', ');
+            out += `<div class="upcoming-item done ab-done-sum" data-ab-toggle="done">
+                <div class="num">✓</div>
+                <div class="info"><div class="nm" style="text-decoration: none;">${run.length} completed step${run.length === 1 ? '' : 's'}</div><div class="tm" style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${names}</div></div>
+                <div style="flex-shrink: 0; font-size: 11px; color: var(--ink-mute);">Show</div>
+              </div>`;
+            run = [];
+          };
+          rows.forEach(r => { if (r.done) run.push(r); else { flush(); out += r.html; } });
+          flush();
+          return out;
         })()}
       </div>
     `;
@@ -8925,6 +8995,11 @@ Here is the recipe:
     const ab = getCurrentBake(); const recipe = getCurrentRecipe();
     if (!ab || !recipe) return;
     await stepBackStage(recipe, ab);
+  });
+
+  document.getElementById('opt-containers').addEventListener('click', () => {
+    hideModal('modal-bake-options');
+    if (window.crumbOpenContainers) setTimeout(window.crumbOpenContainers, 120);
   });
 
   document.getElementById('opt-edit-recipe').addEventListener('click', () => {
@@ -11960,6 +12035,15 @@ Here is the recipe:
   }
 
   /* ---- entry points ---- */
+  // Opens the Container Weights library (a panel inside Settings). Used by the recipe's Containers
+  // button and by Bake Options on an active bake.
+  window.crumbOpenContainers = function () {
+    const gear = document.getElementById('btn-open-settings');
+    if (gear) gear.click();
+    renderContainers();
+    showSettingsPanel('containers');
+  };
+
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-grocery-add]');
     if (btn) {
@@ -11988,13 +12072,7 @@ Here is the recipe:
     }
     const pzOpen = e.target.closest('[data-open-pizza]');
     if (pzOpen) { openPizza(pzOpen.dataset.openPizza); return; }
-    if (e.target.closest('[data-open-containers]')) {
-      const gear = document.getElementById('btn-open-settings');
-      if (gear) gear.click();
-      renderContainers();
-      showSettingsPanel('containers');
-      return;
-    }
+    if (e.target.closest('[data-open-containers]')) { window.crumbOpenContainers(); return; }
     if (e.target.closest('[data-open-conversions]')) {
       const gear = document.getElementById('btn-open-settings');
       if (gear) gear.click();
