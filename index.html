@@ -511,11 +511,8 @@
     padding: 7px 0 calc(var(--safe-bot) + 4px);
   }
 
-  /* ===== v1.30.3: keep the tab bar pinned =====
-     Own compositing layer so the bar is never repainted with the page, no rubber-band
-     chaining at the page edges, and a viewport height that ignores the iPhone address bar. */
-  html, body { overscroll-behavior: none; min-height: 100vh; min-height: 100dvh; }
-  nav.tabs { position: fixed; bottom: 0; top: auto; -webkit-transform: translate3d(0, 0, 0); transform: translate3d(0, 0, 0); will-change: transform; -webkit-backface-visibility: hidden; backface-visibility: hidden; touch-action: manipulation; }
+  /* ===== v1.30.4: no rubber-band chaining at page edges (tab bar itself is left untouched) ===== */
+  html, body { overscroll-behavior: none; }
   nav.tabs button { font-size: 10px; font-weight: 500; letter-spacing: 0.01em; gap: 3px; color: #8e8e93; padding: 4px 1px; }
   nav.tabs button.active { color: var(--crust); }
   nav.tabs button svg { width: 24px; height: 24px; stroke-width: 1.7; }
@@ -2761,8 +2758,11 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.3';
+  const APP_VERSION = '1.30.4';
   const CHANGELOG = [
+    { version: '1.30.4', date: '2026-12-12', notes: [
+      'Fixed the tab bar sitting too high with blank space under it when the app first opens. The bar is back to its normal placement; the page no longer bounces at its top and bottom edges.',
+    ]},
     { version: '1.30.3', date: '2026-12-12', notes: [
       'The bottom tab bar now stays put. Pulling past the top or bottom of a page no longer drags it along, and it is no longer shifted by the iPhone address bar.',
     ]},
