@@ -2758,8 +2758,14 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.4';
+  const APP_VERSION = '1.30.6';
   const CHANGELOG = [
+    { version: '1.30.6', date: '2026-12-12', notes: [
+      'A paused bake now shows how much time is left on the step, frozen at the moment you paused, instead of a blank timer. The paused card on the Bakes list shows it too.',
+    ]},
+    { version: '1.30.5', date: '2026-12-12', notes: [
+      'All Stages on an active bake: a step now shows only how late (or early) it was on its own. Before, one late step made every step after it say late too. Skipped steps now say "Skipped" instead of a huge late time.',
+    ]},
     { version: '1.30.4', date: '2026-12-12', notes: [
       'Fixed the tab bar sitting too high with blank space under it when the app first opens. The bar is back to its normal placement; the page no longer bounces at its top and bottom edges.',
     ]},
@@ -5695,7 +5701,8 @@
     const curState = ab.stageStates[curIdx];
     const scheduledStart = getStageScheduledStart(recipe, curIdx, ab);
     const scheduledEnd = new Date(scheduledStart.getTime() + getStageDur(recipe, curIdx, ab) * 60000);
-    const now = new Date();
+    // While paused, the clock is frozen at the moment of pausing so the time left holds still.
+    const now = (ab.paused && ab.pausedAt) ? new Date(ab.pausedAt) : new Date();
     const msToEnd = scheduledEnd - now;
     const msToStart = scheduledStart - now;
     // A needsStart stage is "awaiting start" until the user taps the Start button
@@ -5752,6 +5759,14 @@
         countdownWhen = f.when;
       }
       showOverdueBadge = msToEnd < 0;
+    }
+
+    // Paused: show the frozen time left (plain length, never a clock time, since that moves on resume)
+    let pausedLabel = 'Timer paused', pausedValue = '—';
+    if (ab.paused && !isAwaitingStart) {
+      if (msToStart > 0) { pausedLabel = 'Paused · starts in'; pausedValue = formatCountdown(msToStart); }
+      else if (msToEnd < 0) { pausedLabel = 'Paused · overdue by'; pausedValue = formatCountdown(Math.abs(msToEnd)); }
+      else { pausedLabel = 'Paused · time left'; pausedValue = formatCountdown(msToEnd); }
     }
 
     // ----------------------------------------------------------
@@ -5892,11 +5907,11 @@
           `;
         })()}
         <div class="countdown-box">
-          <div class="countdown-label">${ab.paused ? 'Timer paused' : countdownLabel}</div>
-          <div class="countdown-value">${ab.paused ? '—' : countdownValue}</div>
+          <div class="countdown-label">${ab.paused ? pausedLabel : countdownLabel}</div>
+          <div class="countdown-value">${ab.paused ? pausedValue : countdownValue}</div>
           ${countdownWhen && !ab.paused ? `<div class="countdown-when">${countdownWhen}</div>` : ''}
         </div>
-        ${stageProgressPct !== null && !ab.paused ? `
+        ${stageProgressPct !== null ? `
           <div class="stage-progress">
             <div class="fill" style="width: ${(stageProgressPct * 100).toFixed(1)}%;"></div>
           </div>
@@ -5959,16 +5974,21 @@
             let timeLine;
             if (st.done && st.doneAt) {
               const doneAt = new Date(st.doneAt);
-              const diffMin = Math.round((doneAt - planned.end) / 60000);
+              // Judge this step on its own: it was due when it started plus its own duration.
+              // Its start already reflects any earlier late steps, so lateness isn't carried over.
+              const ownEnd = st.optedOut ? planned.end : new Date(stStart.getTime() + getStageDur(recipe, i, ab) * 60000);
+              const diffMin = Math.round((doneAt - ownEnd) / 60000);
               let diffLabel = '';
-              if (st.autoAdvanced) {
+              if (st.skipped && !st.optedOut) {
+                timeLine = `Skipped at ${formatTime(doneAt)}`;
+              } else if (st.autoAdvanced) {
                 diffLabel = ' · <span style="color: var(--ink-mute);">auto</span>';
                 timeLine = `Completed at ${formatTime(doneAt)}${diffLabel}`;
               } else {
                 if (diffMin > 0) diffLabel = ` · <span style="color: var(--warn);">+${formatDur(diffMin)} late</span>`;
                 else if (diffMin < 0) diffLabel = ` · <span style="color: var(--done);">${formatDur(Math.abs(diffMin))} early</span>`;
                 else diffLabel = ' · <span style="color: var(--done);">on time</span>';
-                timeLine = `Completed at ${formatTime(doneAt)} · Planned ${formatTime(planned.end)}${diffLabel}`;
+                timeLine = `Completed at ${formatTime(doneAt)} · Due ${formatTime(ownEnd)}${diffLabel}`;
               }
             } else {
               let pacingHint = '';
@@ -7947,7 +7967,19 @@ Here is the recipe:
       let countdownLine = '';
       if (b.paused) {
         statusLine = `Stage ${curIdx + 1} of ${totalCount} · ${escapeHtml(recipe.stages[curIdx].name)}`;
-        countdownLine = '<span style="color: var(--ink-mute); font-weight: 600;">⏸ Paused</span>';
+        let pausedLeft = '';
+        try {
+          const pst = recipe.stages[curIdx], pss = b.stageStates[curIdx];
+          if (!(pst.needsStart && !pss.startedAt)) {
+            const pStart = getStageScheduledStart(recipe, curIdx, b);
+            const pEnd = new Date(pStart.getTime() + getStageDur(recipe, curIdx, b) * 60000);
+            const pNow = b.pausedAt ? new Date(b.pausedAt) : new Date();
+            const toStart = pStart - pNow, toEnd = pEnd - pNow;
+            pausedLeft = toStart > 0 ? ` · starts in ${formatCountdown(toStart)}`
+              : (toEnd < 0 ? ` · overdue by ${formatCountdown(Math.abs(toEnd))}` : ` · ${formatCountdown(toEnd)} left`);
+          }
+        } catch (e) {}
+        countdownLine = `<span style="color: var(--ink-mute); font-weight: 600;">⏸ Paused</span>${pausedLeft}`;
       } else if (b.prepUntil && new Date(b.prepUntil) > new Date()) {
         // Prep window: bake was started ahead of its scheduled time. Show countdown to
         // when stage 1 will actually begin.
