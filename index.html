@@ -2758,8 +2758,11 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.7';
+  const APP_VERSION = '1.30.8';
   const CHANGELOG = [
+    { version: '1.30.8', date: '2026-12-13', notes: [
+      'Tab bar self-correction: if iPhone leaves the bottom bar floating above the screen edge (right after opening the app, coming back from another app, or after the keyboard closes), Crumb now snaps it back to the bottom.',
+    ]},
     { version: '1.30.7', date: '2026-12-13', notes: [
       'Recipe editor: each step has a new copy button that adds an identical copy of the step right below it, including its timers and settings.',
     ]},
@@ -12741,6 +12744,39 @@ Here is the recipe:
       if ((dy > 0 && atTop) || (dy < 0 && atBot)) e.preventDefault();
     }, { passive: false });
     document.addEventListener('touchend', () => { g = null; }, { passive: true });
+  } catch (e) {}
+
+  /* ---- 4c. v1.30.8: self-heal a floating tab bar.
+     On iPhone the installed app can occasionally keep a stale screen size (right after launch,
+     after returning from the background, or after the keyboard closes), which leaves the fixed
+     tab bar hovering above the bottom edge. We re-measure at those moments and nudge the bar so
+     iOS lays it out again against the real screen. Harmless when nothing is wrong. ---- */
+  try {
+    const bar = $('nav.tabs');
+    let last = 0;
+    const typing = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.type !== 'checkbox' && a.type !== 'radio' && a.type !== 'button'); };
+    const heal = () => {
+      if (!bar || typing()) return;
+      const now = Date.now();
+      if (now - last < 120) return;
+      last = now;
+      try {
+        const vv = window.visualViewport;
+        // iOS sometimes leaves the page offset after the keyboard closes; put it back
+        if (vv && Math.abs(vv.offsetTop) > 0.5) window.scrollTo(window.scrollX, window.scrollY);
+        bar.style.bottom = '1px';
+        void bar.offsetHeight;               // force a fresh layout against the current screen
+        requestAnimationFrame(() => { bar.style.bottom = ''; });
+      } catch (e) {}
+    };
+    const later = (ms) => setTimeout(heal, ms);
+    [0, 300, 1000, 2500].forEach(later);
+    window.addEventListener('pageshow', () => { heal(); later(300); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { heal(); later(300); later(1000); } });
+    window.addEventListener('resize', () => { later(60); });
+    window.addEventListener('orientationchange', () => { later(300); });
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', () => { later(80); });
+    document.addEventListener('focusout', () => { later(250); }, true);
   } catch (e) {}
 
   /* ---- 5. Swipe a recipe or a past bake to the left to reveal Delete ---- */
