@@ -511,6 +511,11 @@
     padding: 7px 0 calc(var(--safe-bot) + 4px);
   }
 
+  /* ===== v1.30.9: single-line-looking fields that grow to show all their text ===== */
+  textarea.grow { min-height: 0; height: auto; resize: none; overflow: hidden; line-height: 1.3; display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .stage-row textarea.grow { min-width: 0; }
+  #stage-editor [data-nest-stage], #stage-editor [data-copy-stage], #stage-editor [data-del-stage] { height: 46px; flex: none; }
+
   /* ===== v1.30.4: no rubber-band chaining at page edges (tab bar itself is left untouched) ===== */
   html, body { overscroll-behavior: none; }
   nav.tabs button { font-size: 10px; font-weight: 500; letter-spacing: 0.01em; gap: 3px; color: #8e8e93; padding: 4px 1px; }
@@ -1066,7 +1071,7 @@
         </div>
         <div class="field">
           <label>Recipe Name</label>
-          <input type="text" id="r-name" placeholder="e.g. Country Loaf">
+          <textarea class="grow" rows="1" id="r-name" placeholder="e.g. Country Loaf"></textarea>
         </div>
         <div class="field">
           <label>Category</label>
@@ -1074,7 +1079,7 @@
         </div>
         <div class="field">
           <label>Source</label>
-          <input type="text" id="r-source" placeholder="e.g. King Arthur Baking, Tartine Bread, etc.">
+          <textarea class="grow" rows="1" id="r-source" placeholder="e.g. King Arthur Baking, Tartine Bread, etc."></textarea>
         </div>
         <div class="field">
           <label>Notes</label>
@@ -1082,7 +1087,7 @@
         </div>
         <div class="field">
           <label>Yield</label>
-          <input type="text" id="r-yield" placeholder="e.g. 2 loaves, 12 rolls">
+          <textarea class="grow" rows="1" id="r-yield" placeholder="e.g. 2 loaves, 12 rolls"></textarea>
         </div>
 
         <div class="section-title" style="margin-top: 8px;">Ingredients <span id="ing-hydration-hint" style="font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--ink-mute); font-size: 11px;"></span></div>
@@ -2758,8 +2763,11 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.8';
+  const APP_VERSION = '1.30.9';
   const CHANGELOG = [
+    { version: '1.30.9', date: '2026-12-13', notes: [
+      'Recipe editor: text fields now grow to show everything you typed (recipe name, source, yield, ingredients, step names, step details and timer names) instead of cutting it off on one line.',
+    ]},
     { version: '1.30.8', date: '2026-12-13', notes: [
       'Tab bar self-correction: if iPhone leaves the bottom bar floating above the screen edge (right after opening the app, coming back from another app, or after the keyboard closes), Crumb now snaps it back to the bottom.',
     ]},
@@ -6749,12 +6757,12 @@
     const c = document.getElementById('ing-editor');
     c.innerHTML = state.editingRecipe.ingredients.map((ing, i) => `
       <div class="stage-row">
-        <input type="text" class="name-input" placeholder="Ingredient" value="${escapeAttr(ing.name)}" data-i="${i}" data-k="name">
-        <input type="text" class="dur-input" placeholder="Qty" value="${escapeAttr(ing.qty || '')}" data-i="${i}" data-k="qty">
+        <textarea class="name-input grow" rows="1" placeholder="Ingredient" data-i="${i}" data-k="name">${escapeHtml(ing.name || '')}</textarea>
+        <textarea class="dur-input grow" rows="1" placeholder="Qty" data-i="${i}" data-k="qty">${escapeHtml(ing.qty || '')}</textarea>
         <button class="delete" data-del-ing="${i}">×</button>
       </div>
     `).join('');
-    c.querySelectorAll('input').forEach(inp => {
+    c.querySelectorAll('input, textarea').forEach(inp => {
       inp.addEventListener('input', (e) => {
         const i = +e.target.dataset.i, k = e.target.dataset.k;
         state.editingRecipe.ingredients[i][k] = e.target.value;
@@ -6790,7 +6798,7 @@
           ${cts.map((t, ti) => `
             <div style="background: var(--bg-warm); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px; margin-bottom: 6px;">
               <div style="display: flex; gap: 6px; margin-bottom: 4px;">
-                <input type="text" placeholder="Timer name (e.g. Preheat oven)" value="${escapeAttr(t.name || '')}" data-i="${i}" data-ti="${ti}" data-k="name" style="flex: 1; font-size: 13px;">
+                <textarea class="grow" rows="1" placeholder="Timer name (e.g. Preheat oven)" data-i="${i}" data-ti="${ti}" data-k="name" style="flex: 1; font-size: 13px;">${escapeHtml(t.name || '')}</textarea>
                 <button class="delete" data-del-ct="${i}-${ti}" style="font-size: 16px; min-width: 32px; min-height: 32px; padding: 4px 8px;">×</button>
               </div>
               <div style="display: flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-soft); margin-bottom: 4px;">
@@ -6800,21 +6808,21 @@
                 <input type="text" inputmode="numeric" value="${t.durMin != null ? t.durMin : 0}" data-i="${i}" data-ti="${ti}" data-k="durMin" style="width: 50px; font-size: 12px; padding: 3px 6px;">
                 <span>min</span>
               </div>
-              <input type="text" placeholder="Detail (optional)" value="${escapeAttr(t.detail || '')}" data-i="${i}" data-ti="${ti}" data-k="detail" style="font-size: 12px; padding: 4px 8px;">
+              <textarea class="grow" rows="1" placeholder="Detail (optional)" data-i="${i}" data-ti="${ti}" data-k="detail" style="font-size: 12px; padding: 4px 8px;">${escapeHtml(t.detail || '')}</textarea>
             </div>
           `).join('')}
         </div>
       `;
       return `
       <div style="background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 10px; margin-bottom: 8px;">
-        <div style="display: flex; gap: 8px; margin-bottom: 6px;">
-          <input type="text" placeholder="Stage name" value="${escapeAttr(s.name)}" data-i="${i}" data-k="name" style="flex: 1;">
-          <input type="text" placeholder="Min" value="${s.durMin || ''}" data-i="${i}" data-k="durMin" inputmode="numeric" style="width: 80px;">
+        <div style="display: flex; gap: 8px; margin-bottom: 6px; align-items: flex-start;">
+          <textarea class="grow" rows="1" placeholder="Stage name" data-i="${i}" data-k="name" style="flex: 1; min-width: 0;">${escapeHtml(s.name || '')}</textarea>
+          <input type="text" placeholder="Min" value="${s.durMin || ''}" data-i="${i}" data-k="durMin" inputmode="numeric" style="width: 68px; flex: none;">
           ${i > 0 ? `<button class="btn btn-sm" data-nest-stage="${i}" title="Nest this stage into the previous one as a concurrent timer" aria-label="Nest into previous" style="padding: 4px 10px; font-size: 14px; line-height: 1; min-width: 36px;">↰</button>` : ''}
           <button class="btn btn-sm" data-copy-stage="${i}" title="Copy this step" aria-label="Copy this step" style="padding: 4px 10px; line-height: 1; min-width: 36px; display: inline-flex; align-items: center; justify-content: center;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2.5"/><path d="M5 15V6.5A2.5 2.5 0 0 1 7.5 4H15"/></svg></button>
           <button class="delete" data-del-stage="${i}">×</button>
         </div>
-        <input type="text" placeholder="Detail (optional)" value="${escapeAttr(s.detail || '')}" data-i="${i}" data-k="detail" style="font-size: 13px;">
+        <textarea class="grow" rows="1" placeholder="Detail (optional)" data-i="${i}" data-k="detail" style="font-size: 13px;">${escapeHtml(s.detail || '')}</textarea>
         <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px;">
           <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer;">
             <input type="checkbox" ${s.isWait ? 'checked' : ''} data-i="${i}" data-k="isWait" style="width: auto;"> Mark as wait/rest period
@@ -6840,7 +6848,7 @@
     }).join('');
     // Stage-level inputs (existing behavior — name, dur, detail, wait, needsStart, prepBuffer)
     // Filter to direct inputs only — concurrent timer inputs have data-ti, we handle them below.
-    c.querySelectorAll('input:not([data-ti])').forEach(inp => {
+    c.querySelectorAll('input:not([data-ti]), textarea:not([data-ti])').forEach(inp => {
       inp.addEventListener('input', (e) => {
         const i = +e.target.dataset.i, k = e.target.dataset.k;
         if (k === 'durMin' || k === 'prepBufferMin') state.editingRecipe.stages[i][k] = parseInt(e.target.value) || 0;
@@ -6860,7 +6868,7 @@
       });
     });
     // Concurrent timer inputs — separate handler since they need ti index
-    c.querySelectorAll('input[data-ti]').forEach(inp => {
+    c.querySelectorAll('input[data-ti], textarea[data-ti]').forEach(inp => {
       inp.addEventListener('input', (e) => {
         const i = +e.target.dataset.i, ti = +e.target.dataset.ti, k = e.target.dataset.k;
         const cts = state.editingRecipe.stages[i].concurrentTimers || [];
@@ -12744,6 +12752,41 @@ Here is the recipe:
       if ((dy > 0 && atTop) || (dy < 0 && atBot)) e.preventDefault();
     }, { passive: false });
     document.addEventListener('touchend', () => { g = null; }, { passive: true });
+  } catch (e) {}
+
+  /* ---- 4a. v1.30.9: auto-growing text fields in the recipe editor.
+     They are textareas that look like normal fields: one line when short, taller as the text needs.
+     Enter dismisses the keyboard (as in a single-line field) and pasted line breaks become spaces. ---- */
+  try {
+    const grow = (el) => {
+      if (!el || !el.scrollHeight) return;           // hidden right now; will be measured when shown
+      el.style.height = 'auto';
+      el.style.height = el.scrollHeight + 2 + 'px';  // +2 for the field's inset border
+    };
+    const growAll = (root) => (root || document).querySelectorAll('textarea.grow').forEach(grow);
+    // Strip line breaks before the field's own handlers see the value
+    document.addEventListener('input', (e) => {
+      const t = e.target;
+      if (!t || !t.matches || !t.matches('textarea.grow')) return;
+      if (/[\r\n]/.test(t.value)) {
+        const pos = t.selectionStart - (t.value.slice(0, t.selectionStart).match(/[\r\n]/g) || []).length;
+        t.value = t.value.replace(/\s*[\r\n]+\s*/g, ' ');
+        try { t.setSelectionRange(pos, pos); } catch (er) {}
+      }
+    }, true);
+    document.addEventListener('input', (e) => { if (e.target && e.target.matches && e.target.matches('textarea.grow')) grow(e.target); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target && e.target.matches && e.target.matches('textarea.grow')) { e.preventDefault(); e.target.blur(); }
+    });
+    const m = document.getElementById('modal-recipe');
+    if (m) {
+      let q = 0;
+      const sched = () => { if (q) return; q = requestAnimationFrame(() => { q = 0; growAll(m); }); };
+      new MutationObserver(sched).observe(m, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+      window.addEventListener('resize', sched);
+      m.addEventListener('transitionend', sched);
+    }
+    window.crumbGrowFields = growAll;
   } catch (e) {}
 
   /* ---- 4c. v1.30.8: self-heal a floating tab bar.
