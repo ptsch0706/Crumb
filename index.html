@@ -511,6 +511,11 @@
     padding: 7px 0 calc(var(--safe-bot) + 4px);
   }
 
+  /* ===== v1.30.14: small info button that reveals a note ===== */
+  .info-dot { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border-radius: 50%; border: none; background: var(--bg-warm); color: var(--ink-mute); font: 600 13px/1 Georgia, 'Times New Roman', serif; font-style: italic; cursor: pointer; vertical-align: middle; flex: none; box-shadow: none; }
+  .info-dot[aria-expanded="true"] { background: var(--ink-mute); color: var(--bg-elev); }
+  .info-dot:active { opacity: 0.7; }
+
   /* ===== v1.30.12: compact / expand on an active bake ===== */
   .ab-head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
   .ab-head-row .section-title { margin-bottom: 8px; }
@@ -1230,7 +1235,7 @@
 <div class="modal-backdrop" id="modal-bake-options">
   <div class="modal" style="max-width: 380px;">
     <div class="modal-header">
-      <div class="modal-title">Bake Options</div>
+      <div class="modal-title">Bake Options <button class="info-dot" id="opt-push-info" aria-label="About reminders" aria-expanded="false" style="display: none; margin-left: 6px;">i</button></div>
       <button class="modal-close" data-close>✕</button>
     </div>
     <div class="modal-body">
@@ -2777,8 +2782,11 @@
   // - MINOR (X.+1.0): new features, UI additions, non-breaking improvements
   // - MAJOR (+1.0.0): schema changes, fundamental redesigns, breaking behavior
   // Most recent entry first. Add new entries at the top when shipping changes.
-  const APP_VERSION = '1.30.13';
+  const APP_VERSION = '1.30.14';
   const CHANGELOG = [
+    { version: '1.30.14', date: '2026-12-13', notes: [
+      'The "reminders are sent automatically" notes (on the starter card and in Bake Options) are now tucked behind a small ⓘ button. Tap it to read the note; it is hidden otherwise.',
+    ]},
     { version: '1.30.13', date: '2026-12-13', notes: [
       'Container weights moved into Bake Options on an active bake (the card under the Baking Mode toggle is gone), freeing up space on the bake screen.',
     ]},
@@ -8418,6 +8426,7 @@ Here is the recipe:
   }
 
   // Render the starter section into #starter-content
+  let _starterInfoOpen = false;
   function renderStarter() {
     const c = document.getElementById('starter-content');
     if (!c) return;
@@ -8549,30 +8558,27 @@ Here is the recipe:
         ` : ''}
         ${lastFedStr ? `<div style="font-size: 11px; color: var(--ink-mute); margin-top: 6px;">Last fed ${escapeHtml(lastFedStr)}</div>` : ''}
         <div style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line);">
-          <div style="font-size: 11px; font-weight: 600; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px;">Schedule</div>
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <div style="font-size: 11px; font-weight: 600; color: var(--ink-mute); text-transform: uppercase; letter-spacing: 0.06em;">Schedule</div>
+            ${pushActive ? `<button class="info-dot" id="starter-info-btn" aria-label="About reminders" aria-expanded="${_starterInfoOpen ? 'true' : 'false'}">i</button>` : ''}
+          </div>
+          ${pushActive && _starterInfoOpen ? `<div id="starter-info-note" style="padding: 8px 12px; margin-bottom: 6px; background: var(--bg-warm); border-radius: 8px; font-size: 12px; color: var(--ink-soft); line-height: 1.45;">Reminders are sent automatically via push notifications. No action needed \u2014 Crumb handles the schedule.</div>` : ''}
           ${items.map(item => `
             <div style="font-size: 13px; color: var(--ink-soft); padding: 3px 0;">${escapeHtml(fmtStarterSchedule(item.reminder))}</div>
           `).join('')}
         </div>
         ${feedActionsHtml}
       </div>
-      <div style="display: flex; gap: 8px; margin-top: 4px;">
-        ${pushActive
-          ? `<div style="flex: 1; padding: 8px 12px; background: var(--bg-warm); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; color: var(--ink-soft); text-align: center;">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: -2px; margin-right: 4px;"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><line x1="13.73" y1="21" x2="10.27" y2="21"/></svg>
-              Reminders are sent automatically via push notifications
-            </div>`
-          : `<button class="btn btn-sm btn-block" id="starter-send-reminders" style="flex: 1;">${lastSent ? 'Refresh Reminders' : 'Send Reminders'}</button>`
-        }
+      ${pushActive ? '' : `<div style="display: flex; gap: 8px; margin-top: 4px;">
+        <button class="btn btn-sm btn-block" id="starter-send-reminders" style="flex: 1;">${lastSent ? 'Refresh Reminders' : 'Send Reminders'}</button>
       </div>
-      ${pushActive
-        ? '<p class="help" style="margin-top: 6px; text-align: center;">No action needed \u2014 Crumb handles the schedule.</p>'
-        : (lastSent ? `<p class="help" style="margin-top: 6px; text-align: center;">Last sent ${escapeHtml(lastSent)}</p>` : '<p class="help" style="margin-top: 6px;">Send to your iPhone Reminders app via the Crumb Timers Shortcut.</p>')
-      }
+      ${lastSent ? `<p class="help" style="margin-top: 6px; text-align: center;">Last sent ${escapeHtml(lastSent)}</p>` : '<p class="help" style="margin-top: 6px;">Send to your iPhone Reminders app via the Crumb Timers Shortcut.</p>'}`}
     `;
     // Wire send button (only present in non-push mode)
     const sendBtn = document.getElementById('starter-send-reminders');
     if (sendBtn) sendBtn.addEventListener('click', sendStarterReminders);
+    const infoBtn = document.getElementById('starter-info-btn');
+    if (infoBtn) infoBtn.addEventListener('click', () => { _starterInfoOpen = !_starterInfoOpen; haptic('light'); renderStarter(); });
     wireStarterFeedButtons();
   }
 
@@ -8907,7 +8913,10 @@ Here is the recipe:
     const pushBanner = document.getElementById('opt-push-active-banner');
     const sendBtn = document.getElementById('opt-send-reminders');
     const refreshBtn = document.getElementById('opt-refresh-reminders');
-    if (pushBanner) pushBanner.style.display = pushActive ? '' : 'none';
+    // The "sent automatically" note stays hidden until the little (i) button is tapped
+    if (pushBanner) pushBanner.style.display = 'none';
+    const pushInfoBtn = document.getElementById('opt-push-info');
+    if (pushInfoBtn) { pushInfoBtn.style.display = pushActive ? '' : 'none'; pushInfoBtn.setAttribute('aria-expanded', 'false'); }
     if (sendBtn) sendBtn.style.display = pushActive ? 'none' : '';
     if (refreshBtn) refreshBtn.style.display = pushActive ? 'none' : '';
     // Disable step-back if at first stage. Also disable during prep (no stages have run).
@@ -8995,6 +9004,15 @@ Here is the recipe:
     const ab = getCurrentBake(); const recipe = getCurrentRecipe();
     if (!ab || !recipe) return;
     await stepBackStage(recipe, ab);
+  });
+
+  document.getElementById('opt-push-info').addEventListener('click', () => {
+    const banner = document.getElementById('opt-push-active-banner');
+    const btn = document.getElementById('opt-push-info');
+    const show = banner.style.display === 'none';
+    banner.style.display = show ? '' : 'none';
+    btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+    haptic('light');
   });
 
   document.getElementById('opt-containers').addEventListener('click', () => {
